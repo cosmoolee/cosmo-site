@@ -20,7 +20,7 @@ img { display: block; }
 /* ---------- small image, sticky at the top centre ---------- */
 .emblem-wrap { position: sticky; top: 0; height: 0; z-index: 20; }
 .emblem { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: block; }
-.emblem img { width: 108px; height: 108px; object-fit: cover; }
+.emblem img { width: 90px; height: 108px; object-fit: cover; }
 .home .emblem img { width: 92px; height: 92px; }
 .home .emblem { transform: translateX(calc(-50% + 16px)); }  /* a few mm right of centre */
 
