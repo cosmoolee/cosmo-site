@@ -1,6 +1,7 @@
 {
   "name": "Cosmo",
   "pinyin": "LI YIHONG",
+  "tagline": "",
   "email": "18201869975@163.com",
   "xiaohongshu": "https://xhslink.cn/o/9Ych9ZWqG5P",
   "instagram": "https://www.instagram.com/ez4bugs?avpt=MWo4d2JvajZ3ZW1kaQ%3D%3D&utm_source=qr",
@@ -9,22 +10,6 @@
     {
       "image": "/images/emblem-sunflower.jpg",
       "label": "Cover"
-    },
-    {
-      "image": "/images/dscf0552.jpg",
-      "label": "So Long and Thanks for All the Fish"
-    },
-    {
-      "image": "/images/dscf8932.jpg",
-      "label": "The Sebou River Never Gave Me an Answer"
-    },
-    {
-      "image": "/images/letters.jpg",
-      "label": "Love Letters"
-    },
-    {
-      "image": "/images/hohhot.jpg",
-      "label": "Hohhot"
     }
   ],
   "books": [
@@ -32,11 +17,6 @@
       "title": "So Long and Thanks for All the Fish",
       "note": "photobook & e-book",
       "project": "so-long"
-    },
-    {
-      "title": "Happy Birthday",
-      "note": "zine, 170 × 240 mm",
-      "project": ""
     }
   ]
 }
