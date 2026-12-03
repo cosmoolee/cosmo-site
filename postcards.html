@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcards — Cosmo</title>
+<meta name="description" content="Postcards from elsewhere — single photographs from travels, by Cosmo (Li Yihong).">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="postcards" class="wk pc">
+<header class="wk-head">
+  <a class="wk-name" id="name" href="/" aria-label="Cosmo — back to the index"></a>
+  <nav class="wk-crumb" id="crumb" aria-label="Where you are"></nav>
+</header>
+
+<!-- the ways in: by place, by time -->
+<main class="pc-index" id="index" hidden>
+  <p class="pc-intro"><i>postcards from elsewhere</i> — single pictures from wherever I happened to be.</p>
+  <div class="pc-cols">
+    <section>
+      <h2 class="pc-h">by place</h2>
+      <div id="by-place"></div>
+    </section>
+    <section>
+      <h2 class="pc-h">by time</h2>
+      <ul class="pc-list" id="by-time"></ul>
+    </section>
+  </div>
+  <p class="pc-all"><a href="?all=1" id="all-link">all of them</a></p>
+</main>
+
+<!-- only pictures -->
+<main class="pc-grid" id="grid" hidden></main>
+
+<!-- one picture, over the page -->
+<div class="pc-light" id="light" role="dialog" aria-modal="true" aria-label="Postcard" hidden>
+  <button type="button" class="pc-x" id="light-x" aria-label="Close">×</button>
+  <figure class="pc-fig">
+    <img id="light-img" src="" alt="">
+    <figcaption><span class="pc-cap" id="light-cap"></span><i class="pc-line" id="light-line"></i></figcaption>
+  </figure>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

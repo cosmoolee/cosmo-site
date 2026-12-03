@@ -31,8 +31,25 @@
     <h1 class="oh-sr">Projects, books and zines</h1>
     <ul class="oh-bodies" id="bodies"></ul>
     <div class="oh-emblem" id="emblem"><img src="/images/emblem-sunflower.jpg" alt=""></div>
+    <span class="oh-sat-ring" id="sat-ring" aria-hidden="true" hidden></span>
+    <button type="button" class="oh-sat" id="sat" hidden aria-label="Postcards from elsewhere — show one">
+      <span class="oh-sat-dot" aria-hidden="true"></span><i>postcards<span class="oh-sat-more"> from elsewhere</span></i>
+    </button>
   </div>
 </main>
+
+<!-- one postcard, picked at random when the satellite is clicked -->
+<div class="pc-light" id="pc-pop" role="dialog" aria-modal="true" aria-label="A postcard" hidden>
+  <button type="button" class="pc-x" id="pc-pop-x" aria-label="Close">×</button>
+  <figure class="pc-fig">
+    <img id="pc-pop-img" src="" alt="">
+    <figcaption><span class="pc-cap" id="pc-pop-cap"></span><i class="pc-line" id="pc-pop-line"></i></figcaption>
+  </figure>
+  <div class="pc-acts">
+    <button type="button" id="pc-pop-again">another one →</button>
+    <a href="/postcards.html">see them all →</a>
+  </div>
+</div>
 
 <footer class="oh-foot">
   <i class="oh-tagline" id="tagline"></i>

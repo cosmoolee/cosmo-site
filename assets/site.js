@@ -99,6 +99,21 @@
     // orbit sizes for the current window. Desktop: circles. Phone: tall ellipses.
     // Each orbit stays wide enough that a name passing beside the picture never covers it.
     var geo = [];
+    // a point on a tilted, shifted ellipse
+    function orbitPoint(g, ang) {
+      var x = Math.cos(ang) * g.a, y = Math.sin(ang) * g.b, ct = Math.cos(g.tilt), st = Math.sin(g.tilt);
+      return [g.cx + x * ct - y * st, g.cy + x * st + y * ct];
+    }
+    // the orbit keeps names clear of the picture and inside the window
+    function clear(g, minR) {
+      for (var q = 0; q < 72; q++) { var pt = orbitPoint(g, q / 72 * 2 * Math.PI); if (Math.hypot(pt[0], pt[1]) < minR - 1) return false; }
+      return true;
+    }
+    function inside(g, maxX, maxY) {
+      for (var q = 0; q < 72; q++) { var pt = orbitPoint(g, q / 72 * 2 * Math.PI); if (Math.abs(pt[0]) > maxX || Math.abs(pt[1]) > maxY) return false; }
+      return true;
+    }
+    var sat = { el: $('#sat'), t: 0, held: false, on: false, rx: 0, ry: 0 }, satRing = $('#sat-ring');
     function measure() {
       var w = stage.clientWidth, h = stage.clientHeight, n = Math.max(1, ringCount - 1);
       var emHalf = $('#emblem').offsetWidth / 2;
@@ -107,23 +122,44 @@
         var lab = 66, rxMin = emHalf + lab + 6, rxMax = Math.max(rxMin, w / 2 - lab - 4);
         for (var i = 0; i < ringCount; i++) {
           var k = ringCount > 1 ? i / n : 1;
-          geo.push({ rx: rxMin + (rxMax - rxMin) * k, ry: h * (0.16 + 0.29 * k) });
+          geo.push({ a: rxMin + (rxMax - rxMin) * k, b: h * (0.16 + 0.29 * k), tilt: 0, cx: 0, cy: 0 });
         }
       } else {
+        // desktop: round orbits centred on the picture, but their radii are NOT evenly spaced —
+        // every gap between neighbouring circles has its own width (the same on every visit)
         var half = 110, rMin = emHalf + half + 12;
         var rMax = Math.max(rMin, Math.min(430, w / 2 - half - 20, h / 2 - 30));
+        var gaps = [0], total = 0;
+        for (var g0 = 1; g0 < ringCount; g0++) {
+          var f = Math.sin(g0 * 12.9898 + 4.1414) * 43758.5453; f -= Math.floor(f);
+          total += 0.7 + 1.3 * f; gaps.push(total);
+        }
         for (var j = 0; j < ringCount; j++) {
-          var r2 = rMin + (rMax - rMin) * (ringCount > 1 ? j / n : 1);
-          geo.push({ rx: r2, ry: r2 });
+          var r2 = ringCount > 1 ? rMin + (rMax - rMin) * gaps[j] / total : rMax;
+          geo.push({ a: r2, b: r2, tilt: 0, cx: 0, cy: 0 });
         }
       }
-      ringEls.forEach(function (el, i) { el.style.width = 2 * geo[i].rx + 'px'; el.style.height = 2 * geo[i].ry + 'px'; });
+      ringEls.forEach(function (el, i) {
+        var g3 = geo[i];
+        el.style.width = 2 * g3.a + 'px'; el.style.height = 2 * g3.b + 'px';
+        el.style.transform = 'translate(-50%, -50%) translate(' + g3.cx.toFixed(1) + 'px, ' + g3.cy.toFixed(1) + 'px) rotate(' + (g3.tilt * 180 / Math.PI).toFixed(2) + 'deg)';
+      });
+      // the satellite's orbit: a wide, tilted ellipse round everything, reaching towards the edges of the window
+      sat.rx = phone.matches ? Math.max(120, w / 2 - 52) : Math.max(300, w / 2 - 150);
+      sat.ry = phone.matches ? Math.max(150, h / 2 - 16) : Math.max(180, h / 2 - 20);
+      satRing.style.width = 2 * sat.rx + 'px'; satRing.style.height = 2 * sat.ry + 'px';
     }
     function place() {
+      if (sat.on) {
+        var sa = 2 * Math.PI * (0.62 + sat.t / 80), tilt = (phone.matches ? -6 : -12) * Math.PI / 180;
+        var x = Math.cos(sa) * sat.rx, y = Math.sin(sa) * sat.ry;
+        sat.el.style.transform = 'translate(-50%, -50%) translate(' + (x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + 'px, ' +
+          (x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1) + 'px)';
+      }
       bodies.forEach(function (b) {
         var g = geo[b.ring]; if (!g) return;
-        var a = 2 * Math.PI * (b.phase + dir(b.ring) * b.t / period(b.ring));
-        b.el.style.transform = 'translate(-50%, -50%) translate(' + (Math.cos(a) * g.rx).toFixed(1) + 'px, ' + (Math.sin(a) * g.ry).toFixed(1) + 'px)';
+        var pt = orbitPoint(g, 2 * Math.PI * (b.phase + dir(b.ring) * b.t / period(b.ring)));
+        b.el.style.transform = 'translate(-50%, -50%) translate(' + pt[0].toFixed(1) + 'px, ' + pt[1].toFixed(1) + 'px)';
       });
     }
     var last = 0;
@@ -132,6 +168,7 @@
       last = now;
       // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving
       bodies.forEach(function (b) { if (!b.held) b.t += dt; });
+      if (!sat.held) sat.t += dt;
       place();
       if (!still.matches) requestAnimationFrame(tick); else last = 0;
     }
@@ -149,6 +186,34 @@
     window.addEventListener('resize', function () { measure(); place(); });
     (still.addEventListener ? still.addEventListener('change', start) : still.addListener(start));
     start();
+
+    // the satellite only appears once there is at least one postcard
+    getJSON('/content/postcards.json').then(function (pc) {
+      var cards = ((pc && pc.postcards) || []).filter(function (c) { return c && c.image; });
+      if (!cards.length) return;
+      sat.on = true; sat.el.hidden = false; satRing.hidden = false; measure(); place();
+      var timer;
+      sat.el.addEventListener('mouseenter', function () { sat.held = true; });
+      sat.el.addEventListener('mouseleave', function () { sat.held = false; });
+      sat.el.addEventListener('focus', function () { sat.held = true; });
+      sat.el.addEventListener('blur', function () { sat.held = false; });
+      sat.el.addEventListener('touchstart', function () { clearTimeout(timer); sat.held = true; }, { passive: true });
+      sat.el.addEventListener('touchend', function () { timer = setTimeout(function () { sat.held = false; }, 1500); });
+
+      var pop = $('#pc-pop'), shown = -1;
+      function another() {
+        var k = Math.floor(Math.random() * cards.length);
+        if (cards.length > 1 && k === shown) k = (k + 1) % cards.length;
+        shown = k;
+        showCard($('#pc-pop-img'), $('#pc-pop-cap'), $('#pc-pop-line'), cards[k]);
+      }
+      function close() { pop.hidden = true; document.documentElement.classList.remove('lock'); sat.el.focus({ preventScroll: true }); }
+      sat.el.addEventListener('click', function () { another(); pop.hidden = false; document.documentElement.classList.add('lock'); $('#pc-pop-x').focus({ preventScroll: true }); });
+      $('#pc-pop-again').addEventListener('click', another);
+      $('#pc-pop-x').addEventListener('click', close);
+      pop.addEventListener('click', function (e) { if (e.target === pop) close(); });
+      document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
+    }).catch(function () {});
 
     var social = '';
     if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">Xiaohongshu</a>';
@@ -368,6 +433,85 @@
     $('#about-email').textContent = site.email || '';
   }
 
+  /* ---------------- POSTCARDS ---------------- */
+  function cardCaption(c) {
+    return [[c.city, c.country].filter(Boolean).join(', '), c.date].filter(Boolean).join(' · ');
+  }
+  function showCard(img, cap, line, c) {
+    img.src = c.image;
+    img.alt = [c.city, c.country].filter(Boolean).join(', ');
+    cap.textContent = cardCaption(c);
+    line.textContent = c.line || '';
+  }
+
+  function renderPostcards(site) {
+    $('#name').innerHTML = nameBlock(site);
+    getJSON('/content/postcards.json').then(function (pc) {
+      var cards = ((pc && pc.postcards) || []).filter(function (c) { return c && c.image; })
+        .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+      var country = params.get('country'), year = params.get('year'), all = params.get('all');
+      var here = '<a href="/">index</a> · ';
+
+      if (!country && !year && !all) {
+        // the ways in
+        $('#crumb').innerHTML = here + '<i>postcards</i>';
+        var regions = {}, years = {};
+        cards.forEach(function (c) {
+          var r = c.region || 'Elsewhere', n = c.country || 'Elsewhere', y = String(c.date || '').slice(0, 4) || '—';
+          regions[r] = regions[r] || {};
+          regions[r][n] = (regions[r][n] || 0) + 1;
+          years[y] = (years[y] || 0) + 1;
+        });
+        $('#by-place').innerHTML = Object.keys(regions).sort().map(function (r) {
+          var list = Object.keys(regions[r]).sort().map(function (n) {
+            return '<li><a href="?country=' + encodeURIComponent(n) + '">' + esc(n) + '</a> <span class="pc-n">' + regions[r][n] + '</span></li>';
+          }).join('');
+          return '<h3 class="pc-region">' + esc(r) + '</h3><ul class="pc-list">' + list + '</ul>';
+        }).join('') || '<p class="pc-empty">nothing yet</p>';
+        $('#by-time').innerHTML = Object.keys(years).sort().reverse().map(function (y) {
+          return '<li><a href="?year=' + encodeURIComponent(y) + '">' + esc(y) + '</a> <span class="pc-n">' + years[y] + '</span></li>';
+        }).join('');
+        $('#all-link').textContent = 'all of them (' + cards.length + ')';
+        $('#index').hidden = false;
+        return;
+      }
+
+      // only the pictures of one place, one year, or all
+      var title = country || year || 'all';
+      var list = cards.filter(function (c) {
+        if (country) return c.country === country;
+        if (year) return String(c.date || '').slice(0, 4) === year;
+        return true;
+      });
+      document.title = title + ' — Postcards — Cosmo';
+      $('#crumb').innerHTML = here + '<a href="/postcards.html">postcards</a> · <i>' + esc(title) + '</i> <span class="pc-n">' + list.length + '</span>';
+      $('#grid').innerHTML = list.map(function (c, i) {
+        return '<button type="button" class="pc-cell" data-i="' + i + '" aria-label="' + esc(cardCaption(c)) + '">' +
+          '<img src="' + esc(c.image) + '" alt="" loading="lazy"></button>';
+      }).join('');
+      $('#grid').hidden = false;
+
+      // one picture over the page; × (or Esc, or a click outside it) closes it and you carry on where you were
+      var light = $('#light'), cur = 0, from = null;
+      function show(i) { cur = (i + list.length) % list.length; showCard($('#light-img'), $('#light-cap'), $('#light-line'), list[cur]); }
+      function close() { light.hidden = true; document.documentElement.classList.remove('lock'); if (from) from.focus({ preventScroll: true }); }
+      $('#grid').addEventListener('click', function (e) {
+        var b = e.target.closest('.pc-cell'); if (!b) return;
+        from = b; show(+b.getAttribute('data-i'));
+        light.hidden = false; document.documentElement.classList.add('lock');
+        $('#light-x').focus({ preventScroll: true });
+      });
+      $('#light-x').addEventListener('click', close);
+      light.addEventListener('click', function (e) { if (e.target === light) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (light.hidden) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowRight') show(cur + 1);
+        if (e.key === 'ArrowLeft') show(cur - 1);
+      });
+    });
+  }
+
   Promise.all([getJSON('/content/site.json'), getJSON('/content/projects.json')]).then(function (r) {
     var site = r[0], data = r[1];
     if (page === 'home') renderHome(site, data);
@@ -375,6 +519,7 @@
     if (page === 'book') renderBook(site, data);
     if (page === 'statement') renderStatement(site, data);
     if (page === 'about') renderAbout(site);
+    if (page === 'postcards') renderPostcards(site);
   }).catch(function (err) {
     console.error(err);
   });

@@ -65,6 +65,28 @@ collections:
                     fields:
                       - { name: text, label: "这一页的文字", widget: text }
 
+  - name: postcards
+    label: 旅行随笔（Postcards）
+    editor:
+      preview: false
+    files:
+      - name: postcards
+        label: 全部旅行单张
+        file: content/postcards.json
+        fields:
+          - name: postcards
+            label: 旅行单张（顺序不重要，网站会按日期自动排，最新的在前）
+            label_singular: 单张
+            widget: list
+            summary: "{{fields.date}} · {{fields.city}}, {{fields.country}}"
+            fields:
+              - { name: image, label: "图片（直接传原图，会自动缩小，不裁切）", widget: image }
+              - { name: city, label: "城市 / 地点", widget: string }
+              - { name: country, label: "国家（按它分类）", widget: string }
+              - { name: region, label: "所在大洲", widget: select, options: ["Asia", "Europe", "Africa", "Oceania", "North America", "South America", "Antarctica"] }
+              - { name: date, label: "日期（格式 2026.03.14，按年份分类）", widget: string, pattern: ['^\d{4}\.\d{2}\.\d{2}$', "请按 2026.03.14 这样的格式填写"] }
+              - { name: line, label: "一句话（可留空）", widget: string, required: false }
+
   - name: settings
     label: 网站设置
     editor:
