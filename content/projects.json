@@ -1,14 +1,20 @@
 {
   "projects": [
     {
-      "slug": "SO-LONG",
       "title": "So Long and Thanks for All the Fish",
+      "slug": "SO-LONG",
       "note": "Beijing, China, 2025",
       "year": "2025",
-      "preview": "/images/dscf0552.jpg",
+      "ink": "",
+      "edition": true,
+      "cover": "",
+      "more_images": [],
       "images": [
         {
-          "image": "/images/dscf2849.jpg"
+          "image": "/images/dscf2849.jpg",
+          "place": "",
+          "date": "",
+          "text": ""
         },
         {
           "image": "/images/dscf2906.jpg",
@@ -64,23 +70,27 @@
             "text": "The title is taken from Douglas Adams, *So Long, and Thanks for All the Fish* (1984)."
           }
         ]
-      }
+      },
+      "preview": "/images/dscf0552.jpg"
     },
     {
+      "title": "The Silent Shore",
       "slug": "sebou-river",
-      "title": "The Sebou River Never Gave Me an Answer",
       "note": "Kenitra, Morocco, 2026",
-      "year": "2026",
-      "preview": "/images/sebou.jpg",
+      "year": "2025",
+      "ink": "",
+      "edition": true,
+      "cover": "",
+      "more_images": [],
       "images": [
         {
-          "image": "/images/sebou.jpg",
+          "image": "/images/dscf8932.jpg",
           "place": "[Place]",
           "date": "[YYYY.MM.DD]",
           "text": "[A sentence about this image, in your own words.]"
         },
         {
-          "image": "/images/stars.jpg",
+          "image": "/images/DSCF9043.webp",
           "place": "[Place]",
           "date": "[YYYY.MM.DD]",
           "text": "[A sentence about this image, in your own words.]"
@@ -103,17 +113,21 @@
           }
         ],
         "notes": []
-      }
+      },
+      "preview": "/images/sebou.jpg"
     },
     {
+      "title": "My love is buried in the four seasons",
       "slug": "buried-in-the-four-seasons",
-      "title": "My love letter is buried in the four seasons",
       "note": "ongoing",
-      "year": "ongoing",
-      "preview": "/images/emblem-sunflower.jpg",
+      "year": "2024",
+      "ink": "",
+      "edition": false,
+      "cover": "",
+      "more_images": [],
       "images": [
         {
-          "image": "/images/letters.jpg",
+          "image": "/images/IMG_7008.webp",
           "place": "[Place]",
           "date": "[YYYY.MM.DD]",
           "text": "[A sentence about this image, in your own words.]"
@@ -127,17 +141,21 @@
         ],
         "info": [],
         "notes": []
-      }
+      },
+      "preview": "/images/emblem-sunflower.jpg"
     },
     {
-      "slug": "hohhot",
       "title": "My life is a story of the self-realization of the unconscious",
-      "note": "Hohhot, China, 2026 ",
+      "slug": "hohhot",
+      "note": "Hohhot, China, 2026",
       "year": "2026",
-      "preview": "/images/hohhot.jpg",
+      "ink": "",
+      "edition": false,
+      "cover": "/images/The sun9.webp",
+      "more_images": [],
       "images": [
         {
-          "image": "/images/hohhot.jpg",
+          "image": "/images/The sun9.webp",
           "place": "Hohhot",
           "date": "[YYYY.MM.DD]",
           "text": "[A sentence about this image, in your own words.]"
@@ -151,6 +169,32 @@
         ],
         "info": [],
         "notes": []
+      },
+      "preview": "/images/hohhot.jpg"
+    },
+    {
+      "title": "2001: A Space Odyssey",
+      "slug": "Space-Odyssey",
+      "note": "Earth,1998-?",
+      "year": "1998-?",
+      "ink": "",
+      "edition": false,
+      "cover": "",
+      "more_images": [],
+      "images": [
+        {
+          "image": "/images/Screenshot 2026-10-21 at 13.09.27.webp",
+          "place": "Earth",
+          "date": "2022",
+          "text": ""
+        }
+      ],
+      "statement": {
+        "pages": [
+          {
+            "text": "Space-Odyssey"
+          }
+        ]
       }
     }
   ]
