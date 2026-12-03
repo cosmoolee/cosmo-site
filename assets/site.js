@@ -43,23 +43,26 @@
   }
   // captioned images first, then the batch-added ones that are not already in that list
   function projectImages(p) {
-    var list = (p.images || []).filter(function (x) { return x && x.image; });
+    var list = (p.images || []).filter(function (x) { return x && (x.image || x.text); });
     var used = {};
-    list.forEach(function (x) { used[x.image] = 1; });
+    list.forEach(function (x) { if (x.image) used[x.image] = 1; });
     (p.more_images || []).forEach(function (src) {
       if (src && !used[src]) { used[src] = 1; list.push({ image: src }); }
     });
     return list;
   }
 
-  /* ---------------- HOME ---------------- */
+  /* ---------------- HOME (zero gravity) ---------------- */
   function renderHome(site, data) {
-    $('#name').innerHTML = nameBlock(site);
+    if (site.name) $('#oh-cosmo').textContent = site.name;
+    if (site.pinyin) $('#oh-pinyin').textContent = site.pinyin;
+    $('#contact').href = 'mailto:' + (site.email || '');
+    var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : site.tagline;
+    $('#tagline').textContent = tag;
 
-    // small image: each click shows the next one
+    // small image in the centre: each click shows the next one
     var emblems = (site.emblems || []).filter(function (e) { return e && e.image; });
-    var ei = 0;
-    var emBtn = $('#emblem'), emImg = $('#emblem img');
+    var ei = 0, emBtn = $('#emblem'), emImg = $('#emblem img');
     function showEmblem() {
       if (!emblems.length) { emBtn.hidden = true; return; }
       emImg.src = emblems[ei].image;
@@ -68,24 +71,49 @@
     emBtn.addEventListener('click', function () { ei = (ei + 1) % emblems.length; showEmblem(); });
     showEmblem();
 
-    $('#contact').href = 'mailto:' + (site.email || '');
-
-    var projects = (data.projects || []);
-    $('#projects').innerHTML = projects.map(function (p, i) {
-      return '<a class="item" href="/project.html?p=' + encodeURIComponent(p.slug) + '" data-i="' + i + '">' +
-        '<span class="item-title">' + esc(p.title) + '</span><span class="item-note">' + esc(p.note) + '</span></a>';
+    // projects drift on the two outer orbits, books and zines on the small inner one (other way round)
+    var bodies = [];
+    (data.projects || []).forEach(function (p, i) {
+      bodies.push({ title: p.title, note: p.note, href: '/project.html?p=' + encodeURIComponent(p.slug), ring: i % 2 ? 2 : 1 });
+    });
+    (site.books || []).forEach(function (bk) {
+      bodies.push({ title: bk.title, note: bk.note, href: bk.project ? '/project.html?p=' + encodeURIComponent(bk.project) : '', ring: 0 });
+    });
+    var RING = [{ r: 190, t: 95, dir: 'reverse' }, { r: 280, t: 140, dir: 'normal' }, { r: 400, t: 210, dir: 'normal' }];
+    var count = [0, 0, 0], seen = [0, 0, 0];
+    bodies.forEach(function (b) { count[b.ring]++; });
+    $('#bodies').innerHTML = bodies.map(function (b, i) {
+      var R = RING[b.ring];
+      // spread each orbit's bodies evenly; the outer orbit starts a little turned so rings don't line up
+      var phase = seen[b.ring]++ / count[b.ring] + (b.ring === 2 ? 0.12 : b.ring === 0 ? 0.3 : 0);
+      var vars = '--r:' + R.r + 'px;--dur:' + R.t + 's;--delay:' + (-phase * R.t).toFixed(2) + 's;--dir:' + R.dir + ';--bob:' + (i % 3) + 's;--tilt:' + ([-2, 1.5, -1, 2.5, -2.5, 1][i % 6]) + 'deg';
+      var inner = '<span class="oh-title' + (b.ring === 0 ? ' small' : '') + '">' + esc(b.title) + '</span>' +
+        (b.note ? '<i class="oh-note">' + esc(b.note) + '</i>' : '');
+      var body = b.href ? '<a class="oh-body" href="' + b.href + '">' + inner + '</a>' : '<span class="oh-body">' + inner + '</span>';
+      var sep = (b.ring === 0 && (i === 0 || bodies[i - 1].ring !== 0)) ? '<li class="oh-sep" aria-hidden="true">Books &amp; Zines</li>' : '';
+      return sep + '<li class="oh-arm" style="' + vars + '">' + body + '</li>';
     }).join('');
 
-    $('#books').innerHTML = (site.books || []).map(function (b) {
-      var inner = '<span class="item-title">' + esc(b.title) + '</span><span class="item-note">' + esc(b.note) + '</span>';
-      return b.project
-        ? '<a class="item" href="/project.html?p=' + encodeURIComponent(b.project) + '">' + inner + '</a>'
-        : '<div class="item">' + inner + '</div>';
-    }).join('');
+    // hovering or focusing a name stops everything, so it can be clicked
+    var space = $('#space');
+    function hold() { space.classList.add('held'); }
+    function release() { space.classList.remove('held'); }
+    $('#bodies').addEventListener('mouseover', function (e) { if (e.target.closest('.oh-body')) hold(); });
+    $('#bodies').addEventListener('mouseout', function (e) { if (e.target.closest('.oh-body')) release(); });
+    $('#bodies').addEventListener('focusin', hold);
+    $('#bodies').addEventListener('focusout', release);
+
+    // shrink the whole orbit to fit smaller windows
+    function fit() {
+      var s = Math.min(1, (window.innerHeight - 150) / 860, (window.innerWidth - 40) / 1160);
+      space.style.setProperty('--s', Math.max(0.45, s).toFixed(3));
+    }
+    fit();
+    window.addEventListener('resize', fit);
 
     var social = '';
-    if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">' + ICON_BOOK + '<span>Xiaohongshu</span></a>';
-    if (site.instagram) social += '<a href="' + esc(site.instagram) + '" target="_blank" rel="noopener">' + ICON_CAMERA + '<span>Instagram</span></a>';
+    if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">Xiaohongshu</a>';
+    if (site.instagram) social += '<a href="' + esc(site.instagram) + '" target="_blank" rel="noopener">Instagram</a>';
     if (site.email) social += '<a href="mailto:' + esc(site.email) + '">Email</a>';
     $('#social').innerHTML = social;
   }
@@ -98,57 +126,48 @@
     $('#name').innerHTML = nameBlock(site);
     $('#emblem').href = '/statement.html?p=' + encodeURIComponent(p.slug);
     $('#emblem img').src = projectEmblem(site, p);
-    $('#title').textContent = p.title + (p.year ? ' [' + p.year + ']' : '');
+    $('#title').textContent = p.title;
+    $('#year').textContent = p.year || '';
 
     var imgs = projectImages(p);
-    function cap(im, i) {
-      var bits = [im.place, im.date].filter(Boolean).join(', ');
-      return pad(i + 1) + '   ' + bits;
-    }
-    // tiles, laid out in reading order (left → right) into two columns, one column on phones
-    var tiles = imgs.map(function (im, i) {
-      var f = document.createElement('figure');
-      f.className = 'tile';
-      f.innerHTML = '<button type="button" data-i="' + i + '" aria-label="Open image ' + (i + 1) + '">' +
-        '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', image ' + (i + 1)) + '"></button>' +
-        '<figcaption>' + esc(cap(im, i)) + '</figcaption>';
-      return f;
-    });
-    var grid = $('#grid'), lastCols = 0;
-    function layout(force) {
-      var n = window.innerWidth <= 700 ? 1 : 2;
-      if (n === lastCols && !force) return;
-      lastCols = n;
-      var cols = [], h = [];
-      grid.innerHTML = '';
-      for (var c = 0; c < n; c++) { var d = document.createElement('div'); d.className = 'col'; grid.appendChild(d); cols.push(d); h.push(0); }
-      tiles.forEach(function (t) {
-        var img = t.querySelector('img');
-        var r = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
-        var k = h.indexOf(Math.min.apply(null, h));
-        cols[k].appendChild(t);
-        h[k] += r + 0.06;
-      });
-    }
-    layout(true);
-    var pending = tiles.length;
-    tiles.forEach(function (t) {
-      var img = t.querySelector('img');
-      function done() { if (--pending === 0) layout(true); }
-      if (img.complete) done(); else { img.addEventListener('load', done); img.addEventListener('error', done); }
-    });
-    window.addEventListener('resize', function () { layout(false); });
 
-    // single image view — opens on top of the grid, so going back keeps your scroll position
+    // cover: the project's cover image, else its first picture
+    var first = imgs.filter(function (x) { return x.image; })[0];
+    var coverSrc = p.cover || (first && first.image) || '';
+    if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
+    $('#cover-title').textContent = p.title;
+    $('#cover-by').textContent = [site.name || 'Cosmo', p.year].filter(Boolean).join('   ');
+    $('#cover-enter').addEventListener('click', function (e) {
+      e.preventDefault();
+      $('#images').scrollIntoView({ behavior: 'smooth' });
+      history.replaceState(null, '', '#images');
+    });
+    if (location.hash === '#images') $('#images').scrollIntoView();
+
+    function cap(im) { return [im.place, im.date].filter(Boolean).join(', '); }
+    function textCard(im) { return '<div class="textcard"><div>' + paras(im.text) + '</div></div>'; }
+
+    // numbered contact sheet; an item with text but no picture becomes a text page
+    $('#grid').innerHTML = imgs.map(function (im, i) {
+      var inner = im.image
+        ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '" loading="lazy">'
+        : textCard(im);
+      return '<figure class="cell"><button type="button" data-i="' + i + '" aria-label="Open ' + (i + 1) + '">' +
+        '<span class="frame">' + inner + '</span></button><figcaption>' + (i + 1) + '</figcaption></figure>';
+    }).join('');
+
+    // single view — opens on top of the sheet, so going back keeps your scroll position
     var viewer = $('#viewer'), cur = -1, lastBtn = null;
     function show(i) {
       cur = (i + imgs.length) % imgs.length;
       var im = imgs[cur];
-      $('#v-img').src = im.image;
-      $('#v-img').alt = p.title + ', image ' + (cur + 1);
-      $('#v-text').innerHTML = inline(im.text || '');
-      $('#v-cap').textContent = cap(im, cur);
-      $('#v-num').textContent = pad(cur + 1) + ' / ' + pad(imgs.length);
+      $('#v-media').innerHTML = im.image
+        ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (cur + 1)) + '">'
+        : textCard(im);
+      $('#v-cap').textContent = cap(im);
+      $('#v-text').innerHTML = im.image ? paras(im.text) : '';
+      $('#v-num').textContent = (cur + 1) + ' / ' + imgs.length;
+      viewer.scrollTop = 0;
     }
     function open(i, push) {
       show(i);
@@ -160,9 +179,10 @@
     function close(fromHistory) {
       viewer.hidden = true;
       document.documentElement.classList.remove('lock');
-      if (!fromHistory && location.hash) history.back();
+      if (!fromHistory && /^#\d+$/.test(location.hash)) history.back();
       if (lastBtn) lastBtn.focus({ preventScroll: true });
     }
+    function step(d) { show(cur + d); history.replaceState({ img: cur }, '', '#' + (cur + 1)); }
     $('#grid').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-i]');
       if (!b) return;
@@ -170,20 +190,20 @@
       open(+b.getAttribute('data-i'), true);
     });
     $('#v-back').addEventListener('click', function () { close(false); });
-    $('#v-prev').addEventListener('click', function () { show(cur - 1); history.replaceState({ img: cur }, '', '#' + (cur + 1)); });
-    $('#v-next').addEventListener('click', function () { show(cur + 1); history.replaceState({ img: cur }, '', '#' + (cur + 1)); });
+    $('#v-prev').addEventListener('click', function () { step(-1); });
+    $('#v-next').addEventListener('click', function () { step(1); });
     document.addEventListener('keydown', function (e) {
       if (viewer.hidden) return;
       if (e.key === 'Escape') close(false);
-      if (e.key === 'ArrowLeft') $('#v-prev').click();
-      if (e.key === 'ArrowRight') $('#v-next').click();
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
     });
     window.addEventListener('popstate', function () {
-      var n = parseInt(location.hash.slice(1), 10);
+      var n = /^#\d+$/.test(location.hash) ? parseInt(location.hash.slice(1), 10) : 0;
       if (n >= 1 && n <= imgs.length) open(n - 1, false); else if (!viewer.hidden) close(true);
     });
-    var start = parseInt(location.hash.slice(1), 10);
-    if (start >= 1 && start <= imgs.length) open(start - 1, false);
+    var start = /^#\d+$/.test(location.hash) ? parseInt(location.hash.slice(1), 10) : 0;
+    if (start >= 1 && start <= imgs.length) { $('#images').scrollIntoView(); open(start - 1, false); }
   }
 
   /* ---------------- STATEMENT / ABOUT (paged text) ---------------- */
@@ -206,7 +226,7 @@
     if (!p) return;
     document.title = 'Statement — ' + p.title + ' — ' + (site.name || 'Cosmo');
     $('#name').innerHTML = nameBlock(site);
-    $('#emblem').href = '/project.html?p=' + encodeURIComponent(p.slug);
+    $('#emblem').href = '/project.html?p=' + encodeURIComponent(p.slug) + '#images';
     $('#emblem img').src = projectEmblem(site, p);
     $('#h-title').textContent = p.title;
     $('#h-year').textContent = p.year || '';
@@ -216,7 +236,7 @@
     var tail = '<div style="display:flex;flex-direction:column;gap:32px">' +
       (info ? '<dl class="info">' + info + '</dl>' : '') +
       (notes ? '<ol class="notes">' + notes + '</ol>' : '') +
-      '<a href="/project.html?p=' + encodeURIComponent(p.slug) + '">← Back to the images</a></div>';
+      '<a href="/project.html?p=' + encodeURIComponent(p.slug) + '#images">← Back to the images</a></div>';
     renderPaged(site, st.pages && st.pages.length ? st.pages : [{ text: '' }], tail);
   }
 

@@ -2,7 +2,7 @@
 # 部署时只需要改下面 repo 这一行：把 YOUR-GITHUB-NAME 换成你的 GitHub 用户名。
 backend:
   name: github
-  repo: cosmoolee/cosmo-site
+  repo: YOUR-GITHUB-NAME/cosmo-site
   branch: main
 
 # 上传的图片存到网站的 images 文件夹
@@ -40,18 +40,19 @@ collections:
               - { name: slug, label: "网址名（只用小写英文和连字符，例如 so-long）", widget: string }
               - { name: note, label: "首页斜体注释（如：Kenitra, Morocco, 2026）", widget: string, required: false }
               - { name: year, label: "年份", widget: string, required: false }
+              - { name: cover, label: "封面大图（进入项目时整屏显示，不填就用第一张图）", widget: image, required: false }
               - { name: emblem, label: "项目页顶部中间的小图（不填就用网站默认小图）", widget: image, required: false }
               - { name: more_images, label: "批量添加图片（可一次多选；排在下面带文字的图片之后，没有文字说明）", widget: image, multiple: true, required: false }
               - name: images
-                label: 图片（按顺序显示，编号自动生成）
+                label: 图片（按顺序显示，编号自动生成；只填文字不放图，就变成一页文字页）
                 label_singular: 图片
                 widget: list
                 summary: "{{fields.place}} {{fields.date}}"
                 fields:
-                  - { name: image, label: "图片", widget: image }
+                  - { name: image, label: "图片（留空 = 文字页）", widget: image, required: false }
                   - { name: place, label: "拍摄地点", widget: string, required: false }
                   - { name: date, label: "日期（如 2025.07.14）", widget: string, required: false }
-                  - { name: text, label: "单张预览时下方的手写描述", widget: text, required: false }
+                  - { name: text, label: "单张预览时下方的手写描述（文字页就填这页的正文）", widget: text, required: false }
               - name: statement
                 label: 阐述页（点小图进入）
                 widget: object
@@ -89,6 +90,7 @@ collections:
         fields:
           - { name: name, label: "左上角名字", widget: string }
           - { name: pinyin, label: "名字下方拼音", widget: string }
+          - { name: tagline, label: "首页左下角的一句话（留空就不显示）", widget: string, required: false }
           - { name: email, label: "邮箱（Contact）", widget: string }
           - { name: xiaohongshu, label: "小红书主页链接", widget: string, required: false }
           - { name: instagram, label: "Instagram 主页链接", widget: string, required: false }
