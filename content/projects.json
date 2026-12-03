@@ -79,21 +79,21 @@
       "note": "Kenitra, Morocco, 2026",
       "year": "2025",
       "ink": "",
-      "edition": true,
+      "edition": false,
       "cover": "",
       "more_images": [],
       "images": [
         {
           "image": "/images/dscf8932.jpg",
-          "place": "[Place]",
-          "date": "[YYYY.MM.DD]",
-          "text": "[A sentence about this image, in your own words.]"
+          "place": "Morocco",
+          "date": "2026.3",
+          "text": ""
         },
         {
           "image": "/images/DSCF9043.webp",
-          "place": "[Place]",
-          "date": "[YYYY.MM.DD]",
-          "text": "[A sentence about this image, in your own words.]"
+          "place": "Morocco",
+          "date": "2026.3",
+          "text": ""
         }
       ],
       "statement": {
@@ -120,17 +120,35 @@
       "title": "My love is buried in the four seasons",
       "slug": "buried-in-the-four-seasons",
       "note": "ongoing",
-      "year": "2024",
+      "year": "2025",
       "ink": "",
       "edition": false,
       "cover": "",
       "more_images": [],
       "images": [
         {
-          "image": "/images/IMG_7008.webp",
-          "place": "[Place]",
-          "date": "[YYYY.MM.DD]",
-          "text": "[A sentence about this image, in your own words.]"
+          "image": "/images/IMG_4469.webp",
+          "place": "Beijing",
+          "date": "2025.7",
+          "text": ""
+        },
+        {
+          "image": "/images/IMG_4474.webp",
+          "place": "Beijing",
+          "date": "2025.7",
+          "text": ""
+        },
+        {
+          "image": "/images/IMG_7002.webp",
+          "place": "Beijing",
+          "date": "2025.7",
+          "text": ""
+        },
+        {
+          "image": "/images/IMG_7009.webp",
+          "place": "Beijing",
+          "date": "2025.7",
+          "text": ""
         }
       ],
       "statement": {
@@ -159,6 +177,66 @@
           "place": "Hohhot",
           "date": "[YYYY.MM.DD]",
           "text": "[A sentence about this image, in your own words.]"
+        },
+        {
+          "image": "/images/The sun.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun2.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun4.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun5.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun11.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun7.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun3.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun10.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun12.webp",
+          "place": "",
+          "date": "",
+          "text": ""
+        },
+        {
+          "image": "/images/The sun8.webp",
+          "place": "",
+          "date": "",
+          "text": ""
         }
       ],
       "statement": {
@@ -173,7 +251,7 @@
       "preview": "/images/hohhot.jpg"
     },
     {
-      "title": "2001: A Space Odyssey",
+      "title": "1998: A Space Odyssey",
       "slug": "Space-Odyssey",
       "note": "Earth,1998-?",
       "year": "1998-?",
@@ -193,6 +271,51 @@
         "pages": [
           {
             "text": "Space-Odyssey"
+          }
+        ]
+      }
+    },
+    {
+      "title": "How with this rage shall beauty hold a plea?",
+      "slug": "hold-a-plea",
+      "note": "Riyadh,Saudi Arabia,2026",
+      "year": "2026",
+      "ink": "",
+      "edition": false,
+      "cover": "",
+      "more_images": [
+        "/images/DSCF0352.webp",
+        "/images/DSCF0388.webp",
+        "/images/DSCF0357.webp",
+        "/images/DSCF0367.webp",
+        "/images/DSCF0375.webp",
+        "/images/DSCF0359.webp",
+        "/images/DSCF0377.webp",
+        "/images/DSCF0378.webp",
+        "/images/DSCF0383.webp",
+        "/images/DSCF0394.webp",
+        "/images/DSCF0380.webp",
+        "/images/DSCF0386.webp",
+        "/images/DSCF0388.webp",
+        "/images/DSCF0389.webp",
+        "/images/DSCF0392.webp",
+        "/images/DSCF0403.webp",
+        "/images/DSCF0407.webp",
+        "/images/DSCF0404.webp",
+        "/images/DSCF0406.webp"
+      ],
+      "images": [
+        {
+          "image": "",
+          "place": "",
+          "date": "",
+          "text": ""
+        }
+      ],
+      "statement": {
+        "pages": [
+          {
+            "text": "How with this rage shall beauty hold a plea? Shakespeare asked this of time, as it wore down brass, stone and gates of steel. His answer was black ink.\n\nMade in Riyadh, a city in the middle of rewriting itself, this work asks the same question of a different rage: construction and erasure, arrival and departure, a speed that leaves nothing in place. Here the stranger is not someone unmet, but someone already too close: the workers, the animals, the buildings, the city itself, and the photographer, who arrived for work and is no less a stranger.\n\nThe photographs do not explain or speak for anyone. They accept the conditions of the place — its dust, its light, its scale — while holding on to something it has not yet consumed: a glance, a shadow, a small patch of colour.\n\nMy answer is an image."
           }
         ]
       }
