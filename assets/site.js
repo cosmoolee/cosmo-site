@@ -25,8 +25,9 @@
     });
   }
   function nameBlock(site) {
-    return '<span class="name-cosmo">' + esc(site.name || 'Cosmo') + '</span>' +
-           '<span class="name-pinyin">' + esc(site.pinyin || '') + '</span>';
+    // set like the home page: EB Garamond, name over spaced pinyin
+    return '<span class="oh-cosmo">' + esc(site.name || 'Cosmo') + '</span>' +
+           '<span class="oh-pinyin">' + esc(site.pinyin || '') + '</span>';
   }
   function findProject(data, slug) {
     var list = (data && data.projects) || [];
@@ -161,7 +162,7 @@
     var p = findProject(data, params.get('p'));
     if (!p) return;
     document.title = p.title + ' — ' + (site.name || 'Cosmo');
-    $('#name').innerHTML = '<span class="oh-cosmo">' + esc(site.name || 'Cosmo') + '</span><span class="oh-pinyin">' + esc(site.pinyin || '') + '</span>';
+    $('#name').innerHTML = nameBlock(site);
     $('#emblem').href = '/statement.html?p=' + encodeURIComponent(p.slug);
     $('#emblem img').src = projectEmblem(site, p);
     $('#title').textContent = p.title;
