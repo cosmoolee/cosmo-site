@@ -96,7 +96,7 @@ collections:
           - { name: instagram, label: "Instagram 主页链接", widget: string, required: false }
           - { name: about, label: "About 页文字（段落之间空一行）", widget: text }
           - name: emblems
-            label: 首页中间小图（点一下换下一张；第一张也用在其他页面）
+            label: 首页中间小图（只显示第一张；项目页没单独设置小图时也用它）
             label_singular: 小图
             widget: list
             fields:

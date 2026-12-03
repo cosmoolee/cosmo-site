@@ -60,56 +60,94 @@
     var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : site.tagline;
     $('#tagline').textContent = tag;
 
-    // small image in the centre: each click shows the next one
-    var emblems = (site.emblems || []).filter(function (e) { return e && e.image; });
-    var ei = 0, emBtn = $('#emblem'), emImg = $('#emblem img');
-    function showEmblem() {
-      if (!emblems.length) { emBtn.hidden = true; return; }
-      emImg.src = emblems[ei].image;
-      emBtn.setAttribute('aria-label', 'Change the small image (now: ' + (emblems[ei].label || '') + ')');
-    }
-    emBtn.addEventListener('click', function () { ei = (ei + 1) % emblems.length; showEmblem(); });
-    showEmblem();
+    // one small picture in the centre: the first one in Settings
+    var em = (site.emblems || []).filter(function (e) { return e && e.image; })[0];
+    if (em) $('#emblem img').src = em.image; else $('#emblem').hidden = true;
 
-    // projects drift on the two outer orbits, books and zines on the small inner one (other way round)
-    var bodies = [];
-    (data.projects || []).forEach(function (p, i) {
-      bodies.push({ title: p.title, note: p.note, href: '/project.html?p=' + encodeURIComponent(p.slug), ring: i % 2 ? 2 : 1 });
+    // every project gets an orbit of its own (add a project → one more ring);
+    // books and zines share the innermost orbit and turn the other way
+    var bodies = [], books = site.books || [], projects = data.projects || [];
+    var ringCount = projects.length + (books.length ? 1 : 0);
+    books.forEach(function (bk, i) {
+      bodies.push({ title: bk.title, note: bk.note, href: bk.project ? '/project.html?p=' + encodeURIComponent(bk.project) : '',
+        ring: 0, phase: i / books.length + 0.25, small: true });
     });
-    (site.books || []).forEach(function (bk) {
-      bodies.push({ title: bk.title, note: bk.note, href: bk.project ? '/project.html?p=' + encodeURIComponent(bk.project) : '', ring: 0 });
+    projects.forEach(function (p, i) {
+      bodies.push({ title: p.title, note: p.note, href: '/project.html?p=' + encodeURIComponent(p.slug),
+        ring: i + (books.length ? 1 : 0), phase: (i * 0.382) % 1 });
     });
-    var RING = [{ r: 190, t: 95, dir: 'reverse' }, { r: 280, t: 140, dir: 'normal' }, { r: 400, t: 210, dir: 'normal' }];
-    var count = [0, 0, 0], seen = [0, 0, 0];
-    bodies.forEach(function (b) { count[b.ring]++; });
-    $('#bodies').innerHTML = bodies.map(function (b, i) {
-      var R = RING[b.ring];
-      // spread each orbit's bodies evenly; the outer orbit starts a little turned so rings don't line up
-      var phase = seen[b.ring]++ / count[b.ring] + (b.ring === 2 ? 0.12 : b.ring === 0 ? 0.3 : 0);
-      var vars = '--r:' + R.r + 'px;--dur:' + R.t + 's;--delay:' + (-phase * R.t).toFixed(2) + 's;--dir:' + R.dir + ';--bob:' + (i % 3) + 's;--tilt:' + ([-2, 1.5, -1, 2.5, -2.5, 1][i % 6]) + 'deg';
-      var inner = '<span class="oh-title' + (b.ring === 0 ? ' small' : '') + '">' + esc(b.title) + '</span>' +
+    // inner orbits turn faster; books go the other way round
+    function period(r) { return 90 + 40 * r; }
+    function dir(r) { return books.length && r === 0 ? -1 : 1; }
+
+    $('#bodies').innerHTML = bodies.map(function (b) {
+      var inner = '<span class="oh-title' + (b.small ? ' small' : '') + '">' + esc(b.title) + '</span>' +
         (b.note ? '<i class="oh-note">' + esc(b.note) + '</i>' : '');
       var body = b.href ? '<a class="oh-body" href="' + b.href + '">' + inner + '</a>' : '<span class="oh-body">' + inner + '</span>';
-      var sep = (b.ring === 0 && (i === 0 || bodies[i - 1].ring !== 0)) ? '<li class="oh-sep" aria-hidden="true">Books &amp; Zines</li>' : '';
-      return sep + '<li class="oh-arm" style="' + vars + '">' + body + '</li>';
+      return '<li class="oh-arm">' + body + '</li>';
     }).join('');
+    var ringBox = $('#rings'), ringEls = [];
+    for (var r = 0; r < ringCount; r++) { var d = document.createElement('span'); d.className = 'oh-ring'; ringBox.appendChild(d); ringEls.push(d); }
 
-    // hovering or focusing a name stops everything, so it can be clicked
-    var space = $('#space');
-    function hold() { space.classList.add('held'); }
-    function release() { space.classList.remove('held'); }
-    $('#bodies').addEventListener('mouseover', function (e) { if (e.target.closest('.oh-body')) hold(); });
-    $('#bodies').addEventListener('mouseout', function (e) { if (e.target.closest('.oh-body')) release(); });
-    $('#bodies').addEventListener('focusin', hold);
-    $('#bodies').addEventListener('focusout', release);
+    var space = $('#space'), stage = $('#stage');
+    var arms = Array.prototype.slice.call(document.querySelectorAll('.oh-arm'));
+    bodies.forEach(function (b, i) { b.el = arms[i].firstChild; b.t = 0; b.held = false; });
+    var phone = window.matchMedia('(max-width: 700px)');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // shrink the whole orbit to fit smaller windows
-    function fit() {
-      var s = Math.min(1, (window.innerHeight - 150) / 860, (window.innerWidth - 40) / 1160);
-      space.style.setProperty('--s', Math.max(0.45, s).toFixed(3));
+    // orbit sizes for the current window. Desktop: circles. Phone: tall ellipses.
+    // Each orbit stays wide enough that a name passing beside the picture never covers it.
+    var geo = [];
+    function measure() {
+      var w = stage.clientWidth, h = stage.clientHeight, n = Math.max(1, ringCount - 1);
+      var emHalf = $('#emblem').offsetWidth / 2;
+      geo = [];
+      if (phone.matches) {
+        var lab = 66, rxMin = emHalf + lab + 6, rxMax = Math.max(rxMin, w / 2 - lab - 4);
+        for (var i = 0; i < ringCount; i++) {
+          var k = ringCount > 1 ? i / n : 1;
+          geo.push({ rx: rxMin + (rxMax - rxMin) * k, ry: h * (0.16 + 0.29 * k) });
+        }
+      } else {
+        var half = 110, rMin = emHalf + half + 12;
+        var rMax = Math.max(rMin, Math.min(430, w / 2 - half - 20, h / 2 - 30));
+        for (var j = 0; j < ringCount; j++) {
+          var r2 = rMin + (rMax - rMin) * (ringCount > 1 ? j / n : 1);
+          geo.push({ rx: r2, ry: r2 });
+        }
+      }
+      ringEls.forEach(function (el, i) { el.style.width = 2 * geo[i].rx + 'px'; el.style.height = 2 * geo[i].ry + 'px'; });
     }
-    fit();
-    window.addEventListener('resize', fit);
+    function place() {
+      bodies.forEach(function (b) {
+        var g = geo[b.ring]; if (!g) return;
+        var a = 2 * Math.PI * (b.phase + dir(b.ring) * b.t / period(b.ring));
+        b.el.style.transform = 'translate(-50%, -50%) translate(' + (Math.cos(a) * g.rx).toFixed(1) + 'px, ' + (Math.sin(a) * g.ry).toFixed(1) + 'px)';
+      });
+    }
+    var last = 0;
+    function tick(now) {
+      var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving
+      bodies.forEach(function (b) { if (!b.held) b.t += dt; });
+      place();
+      if (!still.matches) requestAnimationFrame(tick); else last = 0;
+    }
+    function start() { measure(); place(); if (!still.matches) { last = 0; requestAnimationFrame(tick); } }
+
+    bodies.forEach(function (b) {
+      var el = b.el, timer;
+      el.addEventListener('mouseenter', function () { b.held = true; });
+      el.addEventListener('mouseleave', function () { b.held = false; });
+      el.addEventListener('focus', function () { b.held = true; });
+      el.addEventListener('blur', function () { b.held = false; });
+      el.addEventListener('touchstart', function () { clearTimeout(timer); b.held = true; }, { passive: true });
+      el.addEventListener('touchend', function () { timer = setTimeout(function () { b.held = false; }, 1500); });
+    });
+    window.addEventListener('resize', function () { measure(); place(); });
+    (still.addEventListener ? still.addEventListener('change', start) : still.addListener(start));
+    start();
 
     var social = '';
     if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">Xiaohongshu</a>';
@@ -123,7 +161,7 @@
     var p = findProject(data, params.get('p'));
     if (!p) return;
     document.title = p.title + ' — ' + (site.name || 'Cosmo');
-    $('#name').innerHTML = nameBlock(site);
+    $('#name').innerHTML = '<span class="oh-cosmo">' + esc(site.name || 'Cosmo') + '</span><span class="oh-pinyin">' + esc(site.pinyin || '') + '</span>';
     $('#emblem').href = '/statement.html?p=' + encodeURIComponent(p.slug);
     $('#emblem img').src = projectEmblem(site, p);
     $('#title').textContent = p.title;
@@ -136,6 +174,7 @@
     var coverSrc = p.cover || (first && first.image) || '';
     if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
     $('#cover-title').textContent = p.title;
+    $('#cover-home').innerHTML = $('#name').innerHTML;
     $('#cover-by').textContent = [site.name || 'Cosmo', p.year].filter(Boolean).join('   ');
     $('#cover-enter').addEventListener('click', function (e) {
       e.preventDefault();
