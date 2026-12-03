@@ -2,7 +2,7 @@
 # 部署时只需要改下面 repo 这一行：把 YOUR-GITHUB-NAME 换成你的 GitHub 用户名。
 backend:
   name: github
-  repo: cosmoolee/cosmo-site
+  repo: YOUR-GITHUB-NAME/cosmo-site
   branch: main
 
 # 上传的图片存到网站的 images 文件夹
@@ -40,8 +40,9 @@ collections:
               - { name: slug, label: "网址名（只用小写英文和连字符，例如 so-long）", widget: string }
               - { name: note, label: "首页斜体注释（如：Kenitra, Morocco, 2026）", widget: string, required: false }
               - { name: year, label: "年份", widget: string, required: false }
-              - { name: cover, label: "封面大图（进入项目时整屏显示，不填就用第一张图）", widget: image, required: false }
-              - { name: emblem, label: "项目页顶部中间的小图（不填就用网站默认小图）", widget: image, required: false }
+              - { name: ink, label: "项目页文字颜色（不填 = 默认酒红；左上角名字始终不变）", widget: color, required: false }
+              - { name: edition, label: "做成在线书（打开后，项目页右侧出现 online edition 入口）", widget: boolean, default: false, required: false }
+              - { name: cover, label: "在线书封面（只在做成在线书时用；不填就用第一张图）", widget: image, required: false }
               - { name: more_images, label: "批量添加图片（可一次多选；排在下面带文字的图片之后，没有文字说明）", widget: image, multiple: true, required: false }
               - name: images
                 label: 图片（按顺序显示，编号自动生成；只填文字不放图，就变成一页文字页）
@@ -54,30 +55,15 @@ collections:
                   - { name: date, label: "日期（如 2025.07.14）", widget: string, required: false }
                   - { name: text, label: "单张预览时下方的手写描述（文字页就填这页的正文）", widget: text, required: false }
               - name: statement
-                label: 阐述页（点小图进入）
+                label: 阐述（显示在项目页图片上方，只有文字）
                 widget: object
                 fields:
                   - name: pages
-                    label: 阐述正文（每一项是一页；段落之间空一行）
-                    label_singular: 页
+                    label: 阐述正文（项目页上连成一整段显示；做成在线书时每一项是书里的一页。段落之间空一行）
+                    label_singular: 段
                     widget: list
                     fields:
                       - { name: text, label: "这一页的文字", widget: text }
-                  - name: info
-                    label: 作品信息（最后一页）
-                    label_singular: 信息
-                    widget: list
-                    required: false
-                    fields:
-                      - { name: label, label: "名称（如 Medium）", widget: string }
-                      - { name: value, label: "内容", widget: string }
-                  - name: notes
-                    label: 脚注
-                    label_singular: 脚注
-                    widget: list
-                    required: false
-                    fields:
-                      - { name: text, label: "脚注文字（*星号之间* 显示为斜体）", widget: string }
 
   - name: settings
     label: 网站设置

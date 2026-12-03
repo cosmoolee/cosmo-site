@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmo</title>
+<meta name="description" content="Cosmo (Li Yihong) — photographs, books and zines.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="book" class="bk">
+<div class="bk-closed" id="closed">
+  <button type="button" class="bk-volume" id="volume" aria-label="Open the book">
+    <span class="bk-leaf-under" aria-hidden="true"><span class="bk-under-text" id="under-text"></span></span>
+    <span class="bk-cover" id="cover">
+      <img id="cover-img" src="" alt="">
+      <span class="bk-cover-text"><span class="bk-cover-title" id="cover-title"></span><span class="bk-cover-by" id="cover-by"></span></span>
+    </span>
+  </button>
+  <p class="bk-hint">touch the cover to open</p>
+  <a class="bk-leave" id="leave" href="/">close</a>
+</div>
+
+<div class="bk-open" id="open" hidden>
+  <header class="bk-bar">
+    <a class="bk-back" id="back" href="/"></a>
+    <nav class="bk-nav" aria-label="Pages">
+      <button type="button" id="prev"><span aria-hidden="true">‹</span> Previous</button>
+      <span class="bk-num" id="num"></span>
+      <button type="button" id="next">Next <span aria-hidden="true">›</span></button>
+    </nav>
+    <span></span>
+  </header>
+  <div class="bk-book" id="book">
+    <article class="bk-page" id="page"></article>
+  </div>
+</div>
+<script src="/assets/site.js"></script>
+</body>
+</html>

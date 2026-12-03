@@ -157,77 +157,78 @@
     $('#social').innerHTML = social;
   }
 
-  /* ---------------- PROJECT ---------------- */
+  /* ---------------- PROJECT (statement + index of images) ---------------- */
+  function caption(im) {
+    var place = im.place ? '<i>' + esc(im.place) + '</i>' : '';
+    return [place, esc(im.date || '')].filter(Boolean).join(', ');
+  }
+  function textThumb(im) { return '<span class="textcard"><span>' + paras(im.text) + '</span></span>'; }
+
+  // each project can have its own text colour (set in /admin); the name top-left never changes
+  function projectInk(p) {
+    if (p && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(p.ink || '')) document.body.style.setProperty('--p-ink', p.ink);
+  }
+
   function renderProject(site, data) {
     var p = findProject(data, params.get('p'));
     if (!p) return;
+    projectInk(p);
+    var slug = encodeURIComponent(p.slug);
     document.title = p.title + ' — ' + (site.name || 'Cosmo');
     $('#name').innerHTML = nameBlock(site);
-    $('#emblem').href = '/statement.html?p=' + encodeURIComponent(p.slug);
-    $('#emblem img').src = projectEmblem(site, p);
+    $('#v-name').innerHTML = nameBlock(site);
+    $('#crumb-title').textContent = p.title;
+    $('#v-title').textContent = p.title;
     $('#title').textContent = p.title;
-    $('#year').textContent = p.year || '';
+    $('#year').textContent = p.year ? ', ' + p.year : '';
+
+    // the statement sits at the top, all of it, like a wall text
+    var st = p.statement || {};
+    $('#statement').innerHTML = (st.pages || []).map(function (pg) { return paras(pg.text); }).join('');
 
     var imgs = projectImages(p);
-
-    // cover: the project's cover image, else its first picture
     var first = imgs.filter(function (x) { return x.image; })[0];
     var coverSrc = p.cover || (first && first.image) || '';
-    if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
-    $('#cover-title').textContent = p.title;
-    $('#cover-home').innerHTML = $('#name').innerHTML;
-    $('#cover-by').textContent = [site.name || 'Cosmo', p.year].filter(Boolean).join('   ');
-    $('#cover-enter').addEventListener('click', function (e) {
-      e.preventDefault();
-      $('#images').scrollIntoView({ behavior: 'smooth' });
-      history.replaceState(null, '', '#images');
-    });
-    if (location.hash === '#images') $('#images').scrollIntoView();
 
-    function cap(im) { return [im.place, im.date].filter(Boolean).join(', '); }
-    function textCard(im) { return '<div class="textcard"><div>' + paras(im.text) + '</div></div>'; }
+    // the way into the online edition — only for projects marked as a book in /admin.
+    // A tiny orbit, like the home page, beside a "See also" line.
+    if (p.edition) {
+      $('#aside').hidden = false;
+      $('#book-link').href = '/book.html?p=' + slug;
+    }
 
-    // numbered contact sheet; an item with text but no picture becomes a text page
+    // the index: small prints in rows, captions underneath
     $('#grid').innerHTML = imgs.map(function (im, i) {
-      var inner = im.image
-        ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '" loading="lazy">'
-        : textCard(im);
-      return '<figure class="cell"><button type="button" data-i="' + i + '" aria-label="Open ' + (i + 1) + '">' +
-        '<span class="frame">' + inner + '</span></button><figcaption>' + (i + 1) + '</figcaption></figure>';
+      var inner = im.image ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '" loading="lazy">' : textThumb(im);
+      var cap = caption(im) || String(i + 1);
+      return '<figure class="wk-cell"><button type="button" data-i="' + i + '" aria-label="Open image ' + (i + 1) + '">' + inner + '</button><figcaption>' + cap + '</figcaption></figure>';
     }).join('');
 
-    // single view — opens on top of the sheet, so going back keeps your scroll position
+    // one image at a time, opened on top of the index so going back keeps your place
     var viewer = $('#viewer'), cur = -1, lastBtn = null;
     function show(i) {
       cur = (i + imgs.length) % imgs.length;
       var im = imgs[cur];
-      $('#v-media').innerHTML = im.image
-        ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (cur + 1)) + '">'
-        : textCard(im);
-      $('#v-cap').textContent = cap(im);
-      $('#v-text').innerHTML = im.image ? paras(im.text) : '';
-      $('#v-num').textContent = (cur + 1) + ' / ' + imgs.length;
-      viewer.scrollTop = 0;
+      $('#v-media').innerHTML = im.image ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (cur + 1)) + '">' : textThumb(im);
+      $('#v-num').textContent = (cur + 1) + '/' + imgs.length;
+      var line = caption(im);
+      $('#v-cap').innerHTML = (line ? '<p>' + line + ', from <i>' + esc(p.title) + '</i></p>' : '<p>from <i>' + esc(p.title) + '</i></p>') +
+        (im.image && im.text ? '<div class="wk-v-text">' + paras(im.text) + '</div>' : '');
     }
     function open(i, push) {
-      show(i);
-      viewer.hidden = false;
-      document.documentElement.classList.add('lock');
+      show(i); viewer.hidden = false; document.documentElement.classList.add('lock');
       if (push) history.pushState({ img: cur }, '', '#' + (cur + 1));
       $('#v-back').focus({ preventScroll: true });
     }
     function close(fromHistory) {
-      viewer.hidden = true;
-      document.documentElement.classList.remove('lock');
+      viewer.hidden = true; document.documentElement.classList.remove('lock');
       if (!fromHistory && /^#\d+$/.test(location.hash)) history.back();
       if (lastBtn) lastBtn.focus({ preventScroll: true });
     }
     function step(d) { show(cur + d); history.replaceState({ img: cur }, '', '#' + (cur + 1)); }
     $('#grid').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-i]');
-      if (!b) return;
-      lastBtn = b;
-      open(+b.getAttribute('data-i'), true);
+      var b = e.target.closest('button[data-i]'); if (!b) return;
+      lastBtn = b; open(+b.getAttribute('data-i'), true);
     });
     $('#v-back').addEventListener('click', function () { close(false); });
     $('#v-prev').addEventListener('click', function () { step(-1); });
@@ -243,10 +244,89 @@
       if (n >= 1 && n <= imgs.length) open(n - 1, false); else if (!viewer.hidden) close(true);
     });
     var start = /^#\d+$/.test(location.hash) ? parseInt(location.hash.slice(1), 10) : 0;
-    if (start >= 1 && start <= imgs.length) { $('#images').scrollIntoView(); open(start - 1, false); }
+    if (start >= 1 && start <= imgs.length) open(start - 1, false);
   }
 
-  /* ---------------- STATEMENT / ABOUT (paged text) ---------------- */
+  /* ---------------- BOOK (online edition, page by page) ---------------- */
+  function renderBook(site, data) {
+    var p = findProject(data, params.get('p'));
+    if (!p) return;
+    projectInk(p);
+    var slug = encodeURIComponent(p.slug), back = '/project.html?p=' + slug;
+    document.title = p.title + ' — online edition — ' + (site.name || 'Cosmo');
+    var imgs = projectImages(p), st = p.statement || {};
+    var first = imgs.filter(function (x) { return x.image; })[0];
+    var coverSrc = p.cover || (first && first.image) || '';
+
+    // the pages: title page, the statement, then every image with its words, then the colophon
+    var pages = [];
+    pages.push('<div class="bk-title-page"><h1>' + esc(p.title) + '</h1><p>' + esc(site.name || 'Cosmo') + (p.year ? '<br>' + esc(p.year) : '') + '</p></div>');
+    (st.pages || []).forEach(function (pg) { if (pg.text) pages.push('<div class="bk-text">' + paras(pg.text) + '</div>'); });
+    imgs.forEach(function (im, i) {
+      if (!im.image) { pages.push('<div class="bk-text">' + paras(im.text) + '</div>'); return; }
+      pages.push('<figure class="bk-fig"><img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '">' +
+        '<figcaption>' + (caption(im) ? '<span class="bk-cap">' + caption(im) + '</span>' : '') + (im.text ? '<div class="bk-words">' + paras(im.text) + '</div>' : '') + '</figcaption></figure>');
+    });
+    pages.push('<div class="bk-text bk-colophon"><p><a href="' + back + '">close the book</a></p></div>');
+
+    // closed book
+    if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
+    $('#cover-title').textContent = p.title;
+    $('#cover-by').textContent = [site.name || 'Cosmo', p.year].filter(Boolean).join('   ');
+    $('#under-text').textContent = p.title;
+    $('#leave').href = back;
+    $('#back').href = back;
+    $('#back').textContent = p.title;
+
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cur = 0, busy = false, pageEl = $('#page'), bookEl = $('#book');
+    function hashPage() { var n = /^#\d+$/.test(location.hash) ? parseInt(location.hash.slice(1), 10) : 0; return n >= 1 && n <= pages.length ? n - 1 : -1; }
+    function paint(el, i) { el.innerHTML = pages[i]; }
+    function status() {
+      $('#num').textContent = (cur + 1) + ' / ' + pages.length;
+      $('#prev').disabled = cur === 0;
+      $('#next').disabled = cur === pages.length - 1;
+    }
+    function go(i) {
+      if (busy || i < 0 || i >= pages.length || i === cur) return;
+      history.replaceState(null, '', '#' + (i + 1));
+      if (still) { cur = i; paint(pageEl, cur); status(); scrollTo(0, 0); return; }
+      // a leaf turns over: forward, the current page lifts away from the right edge to the left;
+      // back, the previous page swings in from the left and settles over the current one
+      busy = true;
+      var fwd = i > cur, leaf = document.createElement('article');
+      leaf.className = 'bk-page bk-leaf ' + (fwd ? 'out' : 'in');
+      if (fwd) { paint(leaf, cur); cur = i; paint(pageEl, cur); }
+      else { cur = i; paint(leaf, cur); }
+      bookEl.appendChild(leaf);
+      status(); scrollTo(0, 0);
+      leaf.addEventListener('animationend', function () {
+        if (!fwd) paint(pageEl, cur);
+        leaf.remove(); busy = false;
+      });
+    }
+    function openBook(i) {
+      $('#closed').hidden = true; $('#open').hidden = false;
+      cur = i; paint(pageEl, cur); status();
+      history.replaceState(null, '', '#' + (cur + 1));
+    }
+    $('#volume').addEventListener('click', function () {
+      if (still) { openBook(0); return; }
+      $('#closed').classList.add('opening');
+      setTimeout(function () { openBook(0); }, 1300);
+    });
+    $('#prev').addEventListener('click', function () { go(cur - 1); });
+    $('#next').addEventListener('click', function () { go(cur + 1); });
+    document.addEventListener('keydown', function (e) {
+      if ($('#open').hidden) { if (e.key === 'Enter' || e.key === 'ArrowRight') $('#volume').click(); return; }
+      if (e.key === 'ArrowLeft') go(cur - 1);
+      if (e.key === 'ArrowRight') go(cur + 1);
+      if (e.key === 'Escape') location.href = back;
+    });
+    var start = hashPage();
+    if (start >= 0) openBook(start);
+  }
+
   function renderPaged(site, pages, tail) {
     var n = pages.length + (tail ? 1 : 0), cur = 0;
     function draw() {
@@ -292,6 +372,7 @@
     var site = r[0], data = r[1];
     if (page === 'home') renderHome(site, data);
     if (page === 'project') renderProject(site, data);
+    if (page === 'book') renderBook(site, data);
     if (page === 'statement') renderStatement(site, data);
     if (page === 'about') renderAbout(site);
   }).catch(function (err) {
