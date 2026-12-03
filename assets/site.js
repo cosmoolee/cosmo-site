@@ -26,8 +26,8 @@
   }
   function nameBlock(site) {
     // set like the home page: EB Garamond, name over spaced pinyin
-    return '<span class="oh-cosmo">' + esc(site.name || 'Cosmo') + '</span>' +
-           '<span class="oh-pinyin">' + esc(site.pinyin || '') + '</span>';
+    // inner pages: just the name (the pinyin line is on the home page only)
+    return '<span class="oh-cosmo">' + esc(site.name || 'Cosmo') + '</span>';
   }
   function findProject(data, slug) {
     var list = (data && data.projects) || [];

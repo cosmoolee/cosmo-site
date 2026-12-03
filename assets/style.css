@@ -12,7 +12,6 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 4px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 img { display: block; }
@@ -72,8 +71,8 @@ img { display: block; }
 .cover-home { position: absolute; z-index: 2; left: 30px; top: 26px; color: #fff; font-family: var(--edition); font-size: 19px; text-decoration: none !important; }
 .cover.no-img .cover-home { color: var(--ink); }
 .cover-home { display: flex; flex-direction: column; gap: 2px; }
-.cover-home .oh-cosmo { font-size: 19px; }
-.cover-home .oh-pinyin { font-size: 12px; letter-spacing: .16em; }
+.cover-home .oh-cosmo { font-size: 19px; line-height: 1.1; }
+.cover-home .oh-pinyin { font-size: 12px; letter-spacing: .16em; line-height: 1.1; }
 
 /* contact sheet */
 .edition { font-family: var(--edition); }
@@ -172,14 +171,13 @@ img { display: block; }
   margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
   background: #FFFFFF; color: var(--oh-ink); font-family: var(--garamond); font-size: 15px; line-height: 1.5; overflow-x: hidden; }
 .oh a { color: inherit; text-decoration: none; }
-.oh a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .oh a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .oh-top, .oh-foot { position: relative; z-index: 3; display: flex; justify-content: space-between; padding: 32px 40px; }
 .oh-top { align-items: flex-start; }
 .oh-foot { align-items: flex-end; font-size: 13px; }
-.oh-name { display: flex; flex-direction: column; gap: 2px; }
-.oh-cosmo { font-size: 19px; }
-.oh-pinyin { font-size: 12px; letter-spacing: .16em; }
+.oh-name { display: flex; flex-direction: column; gap: 0; }
+.oh-cosmo { font-size: 19px; line-height: 1.1; }
+.oh-pinyin { font-size: 12px; letter-spacing: .16em; line-height: 1.1; }
 .oh-nav { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 14px; }
 .oh-tagline { opacity: .7; }
 .oh-social { display: flex; gap: 18px; }
@@ -216,7 +214,6 @@ img { display: block; }
 .wk { margin: 0; min-height: 100vh; background: #FFFFFF; color: var(--p-ink, #9A2236); font-family: 'EB Garamond', 'Songti SC', 'STSong', serif;
   font-size: 15px; line-height: 1.45; padding: 26px 30px 96px; }
 .wk a { color: inherit; text-decoration: none; }
-.wk a:hover, .wk .wk-crumb button:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .wk a:focus-visible, .wk button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 .wk-head { display: flex; align-items: flex-start; gap: 34px; }
 .wk-name { display: flex; flex-direction: column; gap: 2px; }
@@ -242,7 +239,7 @@ img { display: block; }
 .wk-aside { align-self: flex-end; margin-top: 1em; }  /* one paragraph-gap below the text, on the right */
 .wk-aside[hidden] { display: none; }
 .wk-see { display: flex; flex-direction: row; align-items: center; gap: 7px; text-align: left; font-size: 14px; line-height: 1.45; text-decoration: none !important; }
-.wk-see:hover .wk-see-text, .wk-see:focus-visible .wk-see-text { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
 /* a very small Saturn as the way in: it rocks gently, like the drifting names on the home page, and stops while you point at it */
 .wk-saturn { flex: 0 0 auto; display: block; width: 20px; height: 12px; overflow: visible; animation: wk-rock 7s ease-in-out infinite; }
 .wk-see:hover .wk-saturn, .wk-see:focus-visible .wk-saturn { animation-play-state: paused; }
@@ -253,7 +250,6 @@ img { display: block; }
 .wk-cell { margin: 0; }
 .wk-cell button { display: block; padding: 0; }
 .wk-cell img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; object-position: left bottom; transition: opacity .2s ease; }
-.wk-cell button:hover img { opacity: .85; }
 .wk-cell .textcard { display: flex; width: 100%; aspect-ratio: 4 / 5; height: auto; }
 .wk-cell figcaption { margin-top: 5px; font-size: 13px; line-height: 1.35; }
 
@@ -275,7 +271,6 @@ img { display: block; }
 /* ================= BOOK · online edition ================= */
 .bk { margin: 0; min-height: 100vh; background: #FFFFFF; color: var(--p-ink, #9A2236); font-family: 'EB Garamond', 'Songti SC', 'STSong', serif; font-size: 15px; line-height: 1.5; }
 .bk a { color: inherit; text-decoration: none; }
-.bk a:hover, .bk button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .bk a:focus-visible, .bk button:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
 .bk-closed[hidden], .bk-open[hidden] { display: none; }
@@ -355,4 +350,40 @@ img { display: block; }
   .bk-nav { gap: 12px; font-size: 14px; }
   .bk-text, .bk-words { font-size: 16px; }
   .bk-title-page h1 { font-size: 20px; }
+}
+
+
+/* ================= INTERACTION =================
+   Nothing is underlined. Whatever you can click grows a little when you point at it,
+   and a touch more while you press it. */
+a, button { text-decoration: none !important; }
+.oh-name, .oh-nav a, .oh-social a,
+.wk-name, .wk-crumb a, .wk-crumb button, .wk-see, .wk-view .wk-crumb button,
+.bk-back, .bk-nav button, .bk-leave, .bk-colophon a,
+.page .name, .page a, .pgnav button,
+.oh-body .oh-title, .oh-body .oh-note {
+  transition: transform .28s cubic-bezier(.3,.7,.3,1); }
+/* inline links need a box of their own to be able to grow */
+.wk-crumb a, .wk-crumb button, .bk-colophon a, .page a:not(.name), .oh-body .oh-title, .oh-body .oh-note { display: inline-block; }
+.oh-name, .wk-name, .page .name, .bk-back { transform-origin: left center; }
+.oh-nav a { transform-origin: right center; }
+.wk-see { transform-origin: right center; }
+.oh-name:hover, .oh-nav a:hover, .oh-social a:hover,
+.wk-name:hover, .wk-crumb a:hover, .wk-crumb button:hover, .wk-see:hover,
+.bk-back:hover, .bk-nav button:hover:not(:disabled), .bk-leave:hover, .bk-colophon a:hover,
+.page .name:hover, .page a:hover, .pgnav button:hover:not([aria-disabled="true"]),
+.oh-body:hover .oh-title, .oh-body:hover .oh-note,
+.oh-name:focus-visible, .oh-nav a:focus-visible, .oh-social a:focus-visible, .wk-name:focus-visible,
+.wk-crumb a:focus-visible, .wk-crumb button:focus-visible, .wk-see:focus-visible, .bk-nav button:focus-visible,
+.oh-body:focus-visible .oh-title { transform: scale(1.07); }
+.oh-name:active, .oh-nav a:active, .oh-social a:active, .wk-name:active, .wk-crumb a:active, .wk-crumb button:active,
+.wk-see:active, .bk-nav button:active, .page a:active, .pgnav button:active, .oh-body:active .oh-title { transform: scale(1.12); }
+/* pictures in a project grow gently inside their place */
+.wk-cell button { overflow: visible; }
+.wk-cell img, .wk-cell .textcard { transition: transform .35s cubic-bezier(.3,.7,.3,1); transform-origin: center bottom; }
+.wk-cell button:hover img, .wk-cell button:hover .textcard, .wk-cell button:focus-visible img { transform: scale(1.04); }
+.wk-cell button:active img { transform: scale(1.07); }
+@media (prefers-reduced-motion: reduce) {
+  .oh-name, .oh-nav a, .oh-social a, .wk-name, .wk-crumb a, .wk-crumb button, .wk-see, .bk-back, .bk-nav button,
+  .page .name, .page a, .pgnav button, .oh-body .oh-title, .oh-body .oh-note, .wk-cell img { transition: none; }
 }
