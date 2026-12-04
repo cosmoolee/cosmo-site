@@ -79,7 +79,9 @@
       "statement": {
         "pages": [
           {
-            "text": "[First page of the statement.]"
+            "text": "[First page of the statement.]",
+            "text_ru": "",
+            "text_zh": ""
           }
         ],
         "info": [
@@ -139,7 +141,9 @@
       "statement": {
         "pages": [
           {
-            "text": "[Statement.]"
+            "text": "[Statement.]",
+            "text_ru": "",
+            "text_zh": ""
           }
         ],
         "info": [],
@@ -211,7 +215,9 @@
       "statement": {
         "pages": [
           {
-            "text": "Space-Odyssey"
+            "text": "Space-Odyssey",
+            "text_ru": "",
+            "text_zh": ""
           }
         ]
       }
@@ -271,6 +277,26 @@
             "text": "The Platonic Ladder of Love",
             "text_ru": "Платоновская лестница любви",
             "text_zh": "柏拉图的爱之阶梯"
+          }
+        ]
+      }
+    },
+    {
+      "title": "Babel",
+      "slug": "Babel",
+      "note": "China, 2024",
+      "year": "2024",
+      "ink": "",
+      "edition": false,
+      "cover": "",
+      "more_images": [],
+      "captions": [],
+      "statement": {
+        "pages": [
+          {
+            "text": "Babel",
+            "text_ru": "",
+            "text_zh": ""
           }
         ]
       }
