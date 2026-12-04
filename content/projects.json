@@ -319,6 +319,31 @@
           }
         ]
       }
+    },
+    {
+      "title": "The Ladder of Desire",
+      "slug": "Desire",
+      "note": "China,2022",
+      "year": "2022",
+      "ink": "",
+      "edition": false,
+      "cover": "",
+      "more_images": [],
+      "images": [
+        {
+          "image": "",
+          "place": "",
+          "date": "",
+          "text": ""
+        }
+      ],
+      "statement": {
+        "pages": [
+          {
+            "text": "The Platonic Ladder of Love"
+          }
+        ]
+      }
     }
   ]
 }
