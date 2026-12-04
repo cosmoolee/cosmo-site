@@ -48,7 +48,7 @@
   })();
   var T = {
     ru: {
-      about: 'О себе', contact: 'Связаться', guestbook: 'Гостевая книга',
+      about: 'О себе', contact: 'Связаться', guestbook: 'Гостевая книга', thanks: 'с благодарностью',
       sat: 'открытки<span class="oh-sat-more"> издалека</span>',
       another: 'ещё одну →', see_all: 'все открытки →',
       in_print: 'в печати', in_print_caps: 'В ПЕЧАТИ', ask_copy: 'хочу экземпляр →',
@@ -69,7 +69,7 @@
       'South America': 'Южная Америка', Antarctica: 'Антарктида', Elsewhere: 'Где-то ещё'
     },
     zh: {
-      about: '关于', contact: '联系', guestbook: '留言',
+      about: '关于', contact: '联系', guestbook: '留言', thanks: '谢谢',
       sat: '<span class="oh-sat-more">远方寄来的</span>明信片',
       another: '再来一张 →', see_all: '全部明信片 →',
       in_print: '纸本', in_print_caps: '纸本', ask_copy: '想要一本 →',
@@ -91,7 +91,7 @@
     }
   };
   var EN = {
-    about: 'About', contact: 'Contact', guestbook: 'Guestbook', another: 'another one →', see_all: 'see them all →',
+    about: 'About', contact: 'Contact', guestbook: 'Guestbook', thanks: 'with thanks to', another: 'another one →', see_all: 'see them all →',
     in_print: 'in print', in_print_caps: 'IN PRINT', ask_copy: 'ask for a copy →', online_edition: 'online edition',
     see_project: 'see the project →', more: 'more →', index: 'index', from: 'from <i>{t}</i>', close_book: 'close the book',
     postcards: 'postcards', all_of_them: 'all of them ({n})', nothing_yet: 'nothing yet',
@@ -186,6 +186,12 @@
     $('#contact').href = 'mailto:' + (site.email || '');
     var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : tr(site, 'tagline');
     $('#tagline').textContent = tag;
+    // a small line of thanks under it — shown only once a name is filled in under Settings in /admin
+    if (site.thanks_name) {
+      var phrase = (LANG === 'en' ? site.thanks_text : site['thanks_text_' + LANG]) || t('thanks');
+      $('#thanks').textContent = phrase + ' ' + site.thanks_name;
+      $('#thanks').hidden = false;
+    }
 
     // one small picture in the centre: the first one in Settings
     var em = (site.emblems || []).filter(function (e) { return e && e.image; })[0];
@@ -208,68 +214,94 @@
       var body = b.href ? '<a class="oh-body" href="' + b.href + '">' + inner + '</a>' : '<span class="oh-body">' + inner + '</span>';
       return '<li class="oh-arm">' + body + '</li>';
     }).join('');
-    var ringBox = $('#rings'), ringEls = [];
-    for (var r = 0; r < ringCount; r++) { var d = document.createElement('span'); d.className = 'oh-ring'; ringBox.appendChild(d); ringEls.push(d); }
+    // the rings are drawn as lines in one SVG, recomputed as the system turns and tilts
+    var ringBox = $('#rings'), NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'oh-ring-svg'); svg.setAttribute('aria-hidden', 'true');
+    ringBox.appendChild(svg);
+    var ringEls = [];
+    for (var r = 0; r < ringCount; r++) {
+      var path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'oh-ring-path');
+      svg.appendChild(path); ringEls.push(path);
+    }
 
-    var space = $('#space'), stage = $('#stage');
+    var space = $('#space'), stage = $('#stage'), emblem = $('#emblem');
     var arms = Array.prototype.slice.call(document.querySelectorAll('.oh-arm'));
-    bodies.forEach(function (b, i) { b.el = arms[i].firstChild; b.t = 0; b.held = false; });
+    bodies.forEach(function (b, i) { b.el = arms[i].firstChild; b.t = 0; b.held = false; b.op = 1; });
     var phone = window.matchMedia('(max-width: 700px)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // orbit sizes for the current window. Desktop: circles. Phone: tall ellipses.
-    // Each orbit stays wide enough that a name passing beside the picture never covers it.
-    var geo = [];
-    // a point on a tilted, shifted ellipse
-    function orbitPoint(g, ang) {
-      var x = Math.cos(ang) * g.a, y = Math.sin(ang) * g.b, ct = Math.cos(g.tilt), st = Math.sin(g.tilt);
-      return [g.cx + x * ct - y * st, g.cy + x * st + y * ct];
-    }
-    // the orbit keeps names clear of the picture and inside the window
-    function clear(g, minR) {
-      for (var q = 0; q < 72; q++) { var pt = orbitPoint(g, q / 72 * 2 * Math.PI); if (Math.hypot(pt[0], pt[1]) < minR - 1) return false; }
-      return true;
-    }
-    function inside(g, maxX, maxY) {
-      for (var q = 0; q < 72; q++) { var pt = orbitPoint(g, q / 72 * 2 * Math.PI); if (Math.abs(pt[0]) > maxX || Math.abs(pt[1]) > maxY) return false; }
-      return true;
-    }
+    /* 3D: every project circles the picture on its own ring. On a computer each ring leans a little its own way,
+       so the rings cross; on a phone they stay flat and nested, like the 2D version.
+       We look at the whole system from slightly above; names behind the picture get smaller, paler
+       and slip behind it, names in front come forward. Moving the mouse (or a finger) tilts the view.
+       On a phone the system stands on its side so the rings are tall. */
+    var rings = [];                      // radius, inclination and node of each ring
+    var W = 0, H = 0, emHalf = 60, F = 1400;
+    var view = { tilt: 0.86, goal: 0.86, yaw: 0, yawGoal: 0 };
     var sat = { el: $('#sat'), t: 0, held: false, on: false, rx: 0, ry: 0 }, satRing = $('#sat-ring');
+
+    function proj(r, a, inc, node) {
+      var x = r * Math.cos(a), z = r * Math.sin(a);
+      var cn = Math.cos(node), sn = Math.sin(node);
+      var x1 = x * cn + z * sn, z1 = -x * sn + z * cn;
+      var y1 = -z1 * Math.sin(inc), z2 = z1 * Math.cos(inc);
+      var x2 = x1 * cn - z2 * sn, z3 = x1 * sn + z2 * cn;
+      var cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
+      var x4 = x2 * cy + z3 * sy, z4 = -x2 * sy + z3 * cy;
+      var ct = Math.cos(view.tilt), st = Math.sin(view.tilt);
+      var y5 = y1 * st - z4 * ct, z5 = y1 * ct + z4 * st;   // z5 > 0: behind the picture
+      var s = F / (F + z5);
+      if (phone.matches) return { x: -y5 * s, y: x4 * s, z: z5, s: s };
+      return { x: x4 * s, y: y5 * s, z: z5, s: s };
+    }
+
     function measure() {
-      var w = stage.clientWidth, h = stage.clientHeight, n = Math.max(1, ringCount - 1);
-      var emHalf = $('#emblem').offsetWidth / 2;
-      geo = [];
+      W = stage.clientWidth; H = stage.clientHeight;
+      emHalf = emblem.offsetWidth / 2;
+      F = phone.matches ? 900 : 1400;
+      var rMin, rMax, maxInc;
       if (phone.matches) {
-        var lab = 66, rxMin = emHalf + lab + 6, rxMax = Math.max(rxMin, w / 2 - lab - 4);
-        for (var i = 0; i < ringCount; i++) {
-          var k = ringCount > 1 ? i / n : 1;
-          geo.push({ a: rxMin + (rxMax - rxMin) * k, b: h * (0.16 + 0.29 * k), tilt: 0, cx: 0, cy: 0 });
+        // phone: the tidy upright ellipses, one inside the other, never crossing
+        var lab = 60, rxMin = emHalf + lab + 12, rxMax = Math.max(rxMin, W / 2 - lab - 4), nn = Math.max(1, ringCount - 1);
+        rings = [];
+        for (var pi = 0; pi < ringCount; pi++) {
+          var kk = ringCount > 1 ? pi / nn : 1;
+          rings.push({ a: rxMin + (rxMax - rxMin) * kk, b: H * (0.17 + 0.28 * kk) });
         }
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        bodies.forEach(function (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
+        sat.rx = Math.max(120, W / 2 - 52); sat.ry = Math.max(150, H / 2 - 16);
+        satRing.style.width = 2 * sat.rx + 'px'; satRing.style.height = 2 * sat.ry + 'px';
+        return;
       } else {
-        // desktop: round orbits centred on the picture, but their radii are NOT evenly spaced —
-        // every gap between neighbouring circles has its own width (the same on every visit)
-        var half = 110, rMin = emHalf + half + 12;
-        var rMax = Math.max(rMin, Math.min(430, w / 2 - half - 20, h / 2 - 30));
-        var gaps = [0], total = 0;
-        for (var g0 = 1; g0 < ringCount; g0++) {
-          var f = Math.sin(g0 * 12.9898 + 4.1414) * 43758.5453; f -= Math.floor(f);
-          total += 0.7 + 1.3 * f; gaps.push(total);
-        }
-        for (var j = 0; j < ringCount; j++) {
-          var r2 = ringCount > 1 ? rMin + (rMax - rMin) * gaps[j] / total : rMax;
-          geo.push({ a: r2, b: r2, tilt: 0, cx: 0, cy: 0 });
-        }
+        // the innermost ring stays far enough out that, however the view tilts, no ring line
+        // and no name crosses the picture in the middle
+        maxInc = 0.08;   // each ring leans a little its own way, so the rings cross
+        rMin = Math.max(emHalf + 130, (emHalf + 40) / (Math.cos(0.95 + maxInc) * 0.86));
+        rMax = Math.min((H / 2 - 44) / (Math.cos(0.7) * 1.16), (W / 2 - 125) / 1.16, 520);
       }
-      ringEls.forEach(function (el, i) {
-        var g3 = geo[i];
-        el.style.width = 2 * g3.a + 'px'; el.style.height = 2 * g3.b + 'px';
-        el.style.transform = 'translate(-50%, -50%) translate(' + g3.cx.toFixed(1) + 'px, ' + g3.cy.toFixed(1) + 'px) rotate(' + (g3.tilt * 180 / Math.PI).toFixed(2) + 'deg)';
-      });
+      rMax = Math.max(rMax, rMin + 14 * (ringCount - 1));
+      // the gaps between rings are uneven, but the same on every visit
+      var gaps = [0], total = 0;
+      for (var g0 = 1; g0 < ringCount; g0++) {
+        var f = Math.sin(g0 * 12.9898 + 4.1414) * 43758.5453; f -= Math.floor(f);
+        total += 0.7 + 1.3 * f; gaps.push(total);
+      }
+      rings = [];
+      for (var j = 0; j < ringCount; j++) {
+        var h2 = Math.sin((j + 1) * 78.233 + 1.7) * 12543.17; h2 -= Math.floor(h2);
+        rings.push({ r: ringCount > 1 ? rMin + (rMax - rMin) * gaps[j] / total : rMin, inc: (h2 - 0.5) * 2 * maxInc, node: h2 * 6.283 });
+      }
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      bodies.forEach(function (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
       // the satellite's orbit: a wide, tilted ellipse round everything, reaching towards the edges of the window
-      sat.rx = phone.matches ? Math.max(120, w / 2 - 52) : Math.max(300, w / 2 - 150);
-      sat.ry = phone.matches ? Math.max(150, h / 2 - 16) : Math.max(180, h / 2 - 20);
+      sat.rx = phone.matches ? Math.max(120, W / 2 - 52) : Math.max(300, W / 2 - 150);
+      sat.ry = phone.matches ? Math.max(150, H / 2 - 16) : Math.max(180, H / 2 - 20);
       satRing.style.width = 2 * sat.rx + 'px'; satRing.style.height = 2 * sat.ry + 'px';
     }
+
     function place() {
       if (sat.on) {
         var sa = 2 * Math.PI * (0.62 + sat.t / 80), tilt = (phone.matches ? -6 : -12) * Math.PI / 180;
@@ -277,12 +309,65 @@
         sat.el.style.transform = 'translate(-50%, -50%) translate(' + (x * Math.cos(tilt) - y * Math.sin(tilt)).toFixed(1) + 'px, ' +
           (x * Math.sin(tilt) + y * Math.cos(tilt)).toFixed(1) + 'px)';
       }
+      var cx = W / 2, cy = H / 2;
+      if (phone.matches) { placePhone(cx, cy); return; }
+      rings.forEach(function (g, i) {
+        var d = '';
+        for (var q = 0; q <= 120; q++) {
+          var p = proj(g.r, q / 120 * 2 * Math.PI, g.inc, g.node);
+          d += (q ? 'L' : 'M') + (cx + p.x).toFixed(1) + ' ' + (cy + p.y).toFixed(1);
+        }
+        ringEls[i].setAttribute('d', d);
+      });
       bodies.forEach(function (b) {
-        var g = geo[b.ring]; if (!g) return;
-        var pt = orbitPoint(g, 2 * Math.PI * (b.phase + dir(b.ring) * b.t / period(b.ring)));
-        b.el.style.transform = 'translate(-50%, -50%) translate(' + pt[0].toFixed(1) + 'px, ' + pt[1].toFixed(1) + 'px)';
+        var g = rings[b.ring]; if (!g) return;
+        var ang = 2 * Math.PI * (b.phase + b.t / period(b.ring));
+        var p = proj(g.r, ang, g.inc, g.node);
+        var depth = Math.max(-1, Math.min(1, p.z / g.r));   // -1 in front … +1 behind
+        var sc = p.s * (phone.matches ? 1 : 1);
+        // a name that would sit over the picture fades almost away
+        var hw = b.w * sc / 2, hh = b.h * sc / 2, pad = 6;
+        var over = Math.abs(p.x) < emHalf + hw + pad && Math.abs(p.y) < emHalf + hh + pad;
+        var goal = over ? 0.08 : 0.4 + 0.6 * (1 - (depth + 1) / 2);
+        b.op += (goal - b.op) * 0.15;
+        b.el.style.transform = 'translate(-50%, -50%) translate(' + p.x.toFixed(1) + 'px, ' + p.y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        b.el.style.opacity = (b.held ? 1 : b.op).toFixed(2);
+        b.el.style.zIndex = p.z > 0 ? 1 : 4;
+        b.el.style.pointerEvents = over ? 'none' : '';
       });
     }
+
+    // phone: flat, tidy ellipses with a hint of depth — names near the top are further away
+    // (smaller, paler, behind the picture), names near the bottom come closer
+    function placePhone(cx, cy) {
+      rings.forEach(function (g, i) {
+        ringEls[i].setAttribute('d', 'M' + (cx - g.a).toFixed(1) + ' ' + cy.toFixed(1) + 'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 1 0 ' + (2 * g.a).toFixed(1) + ' 0' +
+          'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 1 0 ' + (-2 * g.a).toFixed(1) + ' 0');
+      });
+      bodies.forEach(function (b) {
+        var g = rings[b.ring]; if (!g) return;
+        var ang = 2 * Math.PI * (b.phase + b.t / period(b.ring)), sn = Math.sin(ang);
+        var x = Math.cos(ang) * g.a, y = sn * g.b, sc = 1 + 0.1 * sn;
+        // a name that would sit over the picture fades almost away, as on the computer
+        var over = Math.abs(x) < emHalf + b.w * sc / 2 + 4 && Math.abs(y) < emHalf + b.h * sc / 2 + 4;
+        var goal = over ? 0.08 : 0.5 + 0.5 * (sn + 1) / 2;
+        b.op += (goal - b.op) * 0.15;
+        b.el.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+        b.el.style.opacity = (b.held ? 1 : b.op).toFixed(2);
+        b.el.style.zIndex = sn < 0 ? 1 : 4;
+        b.el.style.pointerEvents = over ? 'none' : '';
+      });
+    }
+
+    // the view follows the pointer, slowly
+    function aim(x, y) {
+      var rect = stage.getBoundingClientRect();
+      var fx = Math.max(0, Math.min(1, (x - rect.left) / rect.width)), fy = Math.max(0, Math.min(1, (y - rect.top) / rect.height));
+      if (phone.matches) return;
+      { view.goal = 0.68 + fy * 0.27; view.yawGoal = (fx - 0.5) * 0.6; }
+    }
+    window.addEventListener('pointermove', function (e) { aim(e.clientX, e.clientY); }, { passive: true });
+
     var last = 0;
     function tick(now) {
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
@@ -290,10 +375,16 @@
       // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving
       bodies.forEach(function (b) { if (!b.held) b.t += dt; });
       if (!sat.held) sat.t += dt;
+      view.tilt += (view.goal - view.tilt) * 0.04;
+      view.yaw += (view.yawGoal - view.yaw) * 0.04;
       place();
       if (!still.matches) requestAnimationFrame(tick); else last = 0;
     }
-    function start() { measure(); place(); if (!still.matches) { last = 0; requestAnimationFrame(tick); } }
+    function start() {
+      view.tilt = view.goal = phone.matches ? 0.48 : 0.86;
+      measure(); bodies.forEach(function (b) { b.op = 1; }); place();
+      if (!still.matches) { last = 0; requestAnimationFrame(tick); }
+    }
 
     bodies.forEach(function (b) {
       var el = b.el, timer;

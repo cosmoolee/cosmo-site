@@ -180,6 +180,14 @@ img { display: block; }
 .oh-pinyin { font-size: 12px; letter-spacing: .16em; line-height: 1.1; }
 .oh-nav { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 14px; }
 .oh-tagline { opacity: .7; }
+.oh-foot-left { display: flex; flex-direction: column; gap: 2px; }
+.oh-thanks { font-size: 11.5px; opacity: .55; }
+.oh-thanks[hidden] { display: none; }
+@media (min-width: 701px) {
+  /* hangs under the tagline without making the footer taller, so the picture stays in the true middle */
+  .oh-foot-left { position: relative; }
+  .oh-thanks { position: absolute; left: 0; top: 100%; margin-top: 2px; white-space: nowrap; }
+}
 .oh-social { display: flex; gap: 18px; }
 .oh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -188,6 +196,8 @@ img { display: block; }
 .oh-space { position: absolute; inset: 0; }
 .oh-rings { position: absolute; inset: 0; pointer-events: none; }
 .oh-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); border: 1px dotted rgba(154, 34, 54, .2); }
+.oh-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.oh-ring-path { fill: none; stroke: rgba(154, 34, 54, .24); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
 .oh-bodies { list-style: none; margin: 0; padding: 0; }
 .oh-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .oh-body { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -198,16 +208,23 @@ img { display: block; }
 .oh-emblem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; z-index: 2; }
 .oh-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* desktop: the header floats over the page so the picture sits in the true middle of the window
+   (the space above the orbits matches the footer below them) */
+@media (min-width: 701px) {
+  .oh-top { position: absolute; left: 0; right: 0; top: 0; }
+  .oh-stage { margin-top: 84px; }
+}
+
 /* phone: the same orbits as tall ellipses */
 @media (max-width: 700px) {
   .oh-top, .oh-foot { padding: 22px 20px; }
   .oh-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
   .oh-stage { flex: 0 0 auto; height: calc(100svh - 190px); min-height: 520px; }
-  .oh-body { max-width: 132px; }
+  .oh-body { max-width: 112px; }
   .oh-emblem { width: 64px; height: 64px; }
-  .oh-title { font-size: 14px; line-height: 1.25; }
-  .oh-title.small { font-size: 12px; }
-  .oh-note { font-size: 11px; }
+  .oh-title { font-size: 12px; line-height: 1.22; }
+  .oh-title.small { font-size: 11px; }
+  .oh-note { font-size: 9.5px; }
 }
 
 /* ================= PROJECT · wall text + index of prints ================= */
