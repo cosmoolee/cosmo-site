@@ -7,6 +7,30 @@
       "region": "Oceania",
       "date": "2026.12.01",
       "line": ""
+    },
+    {
+      "image": "/images/DSCF9231.webp",
+      "city": "Marrakech",
+      "country": "Morocco",
+      "region": "Africa",
+      "date": "2026.03.01",
+      "line": ""
+    },
+    {
+      "image": "/images/DSCF0543.webp",
+      "city": "Riyadh",
+      "country": "Saudi Arabia",
+      "region": "Asia",
+      "date": "2026.06.20",
+      "line": ""
+    },
+    {
+      "image": "/images/DSCF8815.webp",
+      "city": "Dubai",
+      "country": "United Arab Emirates",
+      "region": "Asia",
+      "date": "2026.02.25",
+      "line": ""
     }
   ]
 }
