@@ -34,36 +34,42 @@ collections:
             label: 项目
             label_singular: 项目
             widget: list
+            required: false
             summary: "{{fields.title}}"
             fields:
-              - { name: title, label: "项目名（首页手写体显示）", widget: string }
-              - { name: slug, label: "网址名（只用小写英文和连字符，例如 so-long）", widget: string }
+              - { name: title, label: "项目名（首页手写体显示）", widget: string, required: false }
+              - { name: slug, label: "网址名（只用小写英文和连字符，例如 so-long）", widget: string, required: false }
               - { name: note, label: "首页斜体注释（如：Kenitra, Morocco, 2026）", widget: string, required: false }
               - { name: year, label: "年份", widget: string, required: false }
               - { name: ink, label: "项目页文字颜色（不填 = 默认酒红；左上角名字始终不变）", widget: color, required: false }
               - { name: edition, label: "做成在线书（打开后，项目页右侧出现 online edition 入口）", widget: boolean, default: false, required: false }
               - { name: cover, label: "在线书封面（只在做成在线书时用；不填就用第一张图）", widget: image, required: false }
-              - { name: more_images, label: "批量添加图片（可一次多选；排在下面带文字的图片之后，没有文字说明）", widget: image, multiple: true, required: false }
-              - name: images
-                label: 图片（按顺序显示，编号自动生成；只填文字不放图，就变成一页文字页）
-                label_singular: 图片
+              - { name: more_images, label: "项目图片（可一次多选上传；按上传顺序显示，自动编号 1、2、3…；拖动可调顺序）", widget: image, multiple: true, required: false }
+              - name: captions
+                label: 给某张图加文字（填图片编号；不加文字的图不用管）
+                label_singular: 图片文字
                 widget: list
-                summary: "{{fields.place}} {{fields.date}}"
+                required: false
+                summary: "第 {{fields.n}} 张  {{fields.place}} {{fields.date}}"
                 fields:
-                  - { name: image, label: "图片（留空 = 文字页）", widget: image, required: false }
+                  - { name: n, label: "图片编号（项目页上看到的数字，如 3）", widget: number, value_type: int, required: false }
                   - { name: place, label: "拍摄地点", widget: string, required: false }
-                  - { name: date, label: "日期（如 2025.07.14）", widget: string, required: false }
-                  - { name: text, label: "单张预览时下方的手写描述（文字页就填这页的正文）", widget: text, required: false }
+                  - { name: date, label: "日期（随便怎么写）", widget: string, required: false }
+                  - { name: text, label: "点开这张图时下方显示的文字", widget: text, required: false }
               - name: statement
                 label: 阐述（显示在项目页图片上方，只有文字）
                 widget: object
+                required: false
                 fields:
                   - name: pages
                     label: 阐述正文（项目页上连成一整段显示；做成在线书时每一项是书里的一页。段落之间空一行）
                     label_singular: 段
                     widget: list
+                    required: false
                     fields:
-                      - { name: text, label: "这一页的文字", widget: text }
+                      - { name: text, label: "这一页的文字", widget: text, required: false }
+                      - { name: text_ru, label: "俄文翻译（选 RU 时显示；留空就显示英文）", widget: text, required: false }
+                      - { name: text_zh, label: "中文翻译（选 中 时显示；留空就显示英文）", widget: text, required: false }
 
   - name: postcards
     label: 旅行随笔（Postcards）
@@ -78,13 +84,14 @@ collections:
             label: 旅行单张（顺序不重要，网站会按日期自动排，最新的在前）
             label_singular: 单张
             widget: list
+            required: false
             summary: "{{fields.date}} · {{fields.city}}, {{fields.country}}"
             fields:
-              - { name: image, label: "图片（直接传原图，会自动缩小，不裁切）", widget: image }
-              - { name: city, label: "城市 / 地点", widget: string }
-              - { name: country, label: "国家（按它分类）", widget: string }
-              - { name: region, label: "所在大洲", widget: select, options: ["Asia", "Europe", "Africa", "Oceania", "North America", "South America", "Antarctica"] }
-              - { name: date, label: "日期（格式 2026.03.14，按年份分类）", widget: string, pattern: ['^\d{4}\.\d{2}\.\d{2}$', "请按 2026.03.14 这样的格式填写"] }
+              - { name: image, label: "图片（直接传原图，会自动缩小，不裁切）", widget: image, required: false }
+              - { name: city, label: "城市 / 地点", widget: string, required: false }
+              - { name: country, label: "国家（按它分类）", widget: string, required: false }
+              - { name: region, label: "所在大洲（如 Asia、Europe、Africa、Oceania，也可以随便写）", widget: string, required: false }
+              - { name: date, label: "日期（随便怎么写，比如 2026.3、2026.03.14；按里面的年份分类）", widget: string, required: false }
               - { name: line, label: "一句话（可留空）", widget: string, required: false }
 
   - name: settings
@@ -96,25 +103,37 @@ collections:
         label: 名字、联系方式、小图、书籍
         file: content/site.json
         fields:
-          - { name: name, label: "左上角名字", widget: string }
-          - { name: pinyin, label: "名字下方拼音", widget: string }
+          - { name: name, label: "左上角名字", widget: string, required: false }
+          - { name: pinyin, label: "名字下方拼音", widget: string, required: false }
           - { name: tagline, label: "首页左下角的一句话（留空就不显示）", widget: string, required: false }
-          - { name: email, label: "邮箱（Contact）", widget: string }
+          - { name: tagline_ru, label: "这句话的俄文", widget: string, required: false }
+          - { name: tagline_zh, label: "这句话的中文", widget: string, required: false }
+          - { name: email, label: "邮箱（Contact）", widget: string, required: false }
           - { name: xiaohongshu, label: "小红书主页链接", widget: string, required: false }
           - { name: instagram, label: "Instagram 主页链接", widget: string, required: false }
-          - { name: about, label: "About 页文字（段落之间空一行）", widget: text }
+          - { name: about, label: "About 页文字（段落之间空一行）", widget: text, required: false }
+          - { name: about_ru, label: "About 的俄文", widget: text, required: false }
+          - { name: about_zh, label: "About 的中文", widget: text, required: false }
           - name: emblems
+            required: false
             label: 首页中间小图（只显示第一张；项目页没单独设置小图时也用它）
             label_singular: 小图
             widget: list
             fields:
-              - { name: image, label: "图片（建议正方形）", widget: image }
+              - { name: image, label: "图片（建议正方形）", widget: image, required: false }
               - { name: label, label: "说明（如项目名）", widget: string, required: false }
           - name: books
-            label: Books & Zines 列表
+            required: false
+            label: 纸质书 / 作品集（首页底部的小黑石碑，点开显示这些书；没有就不显示）
             label_singular: 书
             widget: list
+            summary: "{{fields.title}}"
             fields:
-              - { name: title, label: "书名", widget: string }
-              - { name: note, label: "斜体注释（如 zine, 170 × 240 mm）", widget: string, required: false }
-              - { name: project, label: "点击后跳到哪个项目（填项目的网址名，可留空）", widget: string, required: false }
+              - { name: title, label: "书名", widget: string, required: false }
+              - { name: note, label: "斜体小字（如 photobook, 2025）", widget: string, required: false }
+              - { name: cover, label: "主图（实体书照片，第一张显示的）", widget: image, required: false }
+              - { name: photos, label: "更多实体书照片（可一次多选；内页、书脊、细节…）", widget: image, multiple: true, required: false }
+              - { name: specs, label: "书的信息（尺寸、页数、装帧、印数…一行一条，段落之间空一行）", widget: text, required: false }
+              - { name: project, label: "对应的项目网址名（如 SO-LONG；有在线书就显示 online edition 入口）", widget: string, required: false }
+              - { name: link, label: "购买 / 外部链接（可留空）", widget: string, required: false }
+              - { name: link_label, label: "这个链接显示的文字（如 buy at … →）", widget: string, required: false }

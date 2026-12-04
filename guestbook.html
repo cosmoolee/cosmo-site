@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestbook — Cosmo</title>
+<meta name="description" content="Leave a word for Cosmo (Li Yihong).">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body data-page="guestbook" class="wk gb">
+<header class="wk-head">
+  <a class="wk-name" id="name" href="/" aria-label="Cosmo — back to the index"></a>
+  <nav class="wk-crumb" id="crumb" aria-label="Where you are"></nav>
+</header>
+<main class="gb-main">
+  <h1 class="gb-h" data-i18n="gb_title">Leave a word</h1>
+  <p class="gb-intro" data-i18n="gb_intro">Whatever you write drifts here, slowly, with the others. I read every one.</p>
+  <form class="gb-form" id="gb-form" autocomplete="off">
+    <label><span class="gb-sr">Name</span><input name="who" maxlength="60" placeholder="your name (or nothing)" data-i18n-ph="gb_name"></label>
+    <label><span class="gb-sr">Where you are</span><input name="where" maxlength="60" placeholder="where you are" data-i18n-ph="gb_place"></label>
+    <label class="gb-wide"><span class="gb-sr">Message</span><textarea name="text" rows="3" maxlength="1200" placeholder="a few words…" data-i18n-ph="gb_text"></textarea></label>
+    <label class="gb-trap" aria-hidden="true">Website <input name="website" tabindex="-1"></label>
+    <div class="gb-wide gb-row">
+      <i class="gb-note" data-i18n="gb_note">appears after I have read it</i>
+      <button type="submit" data-i18n="gb_send">throw it into space →</button>
+    </div>
+    <p class="gb-wide gb-status" id="gb-status" role="status" aria-live="polite"></p>
+  </form>
+  <section class="gb-admin" id="gb-admin" hidden>
+    <form id="gb-admin-key" hidden><input type="password" name="secret" placeholder="your secret" autocomplete="current-password"> <button type="submit">open</button></form>
+    <p id="gb-admin-note"></p>
+  </section>
+  <ul class="gb-list" id="gb-list"></ul>
+</main>
+<script src="/assets/site.js"></script>
+</body>
+</html>

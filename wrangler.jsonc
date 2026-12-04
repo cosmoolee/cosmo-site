@@ -1,0 +1,20 @@
+// Cosmo — Cloudflare settings for cosmolee.work
+// The only line you ever need to change: database_id (copy it from Cloudflare → Storage & Databases → D1 → cosmo-guestbook).
+{
+  "name": "cosmo-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cosmo-guestbook",
+      "database_id": "787dbb18-c06e-4432-bf1e-4d31355506ea"
+    }
+  ]
+}

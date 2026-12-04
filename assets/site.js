@@ -35,6 +35,120 @@
     return list[0];
   }
 
+  /* ---------------- LANGUAGES: English (default), Русский, 中文 ----------------
+     Only the site's own words are translated. Project names stay as they are;
+     statements, the tagline and About use their Russian / Chinese versions when /admin has them. */
+  var LANGS = ['en', 'ru', 'zh'];
+  var LANG = (function () {
+    var q = params.get('lang'), s = '';
+    try { s = localStorage.getItem('lang') || ''; } catch (e) {}
+    var l = LANGS.indexOf(q) >= 0 ? q : (LANGS.indexOf(s) >= 0 ? s : 'en');
+    if (q && LANGS.indexOf(q) >= 0) { try { localStorage.setItem('lang', q); } catch (e) {} }
+    return l;
+  })();
+  var T = {
+    ru: {
+      about: 'О себе', contact: 'Связаться', guestbook: 'Гостевая книга',
+      sat: 'открытки<span class="oh-sat-more"> издалека</span>',
+      another: 'ещё одну →', see_all: 'все открытки →',
+      in_print: 'в печати', in_print_caps: 'В ПЕЧАТИ', ask_copy: 'хочу экземпляр →',
+      online_edition: 'онлайн-издание', see_project: 'к проекту →', more: 'ещё →',
+      index: 'оглавление', edition_link: '<i>онлайн-издание</i> · листать страницы →', from: 'из <i>{t}</i>',
+      touch_cover: 'коснитесь обложки, чтобы открыть', close: 'закрыть',
+      prev: '<span aria-hidden="true">‹</span> Назад', next: 'Дальше <span aria-hidden="true">›</span>', close_book: 'закрыть книгу',
+      pc_intro: '<i>открытки издалека</i> — отдельные снимки оттуда, где мне довелось оказаться.',
+      postcards: 'открытки', by_place: 'по местам', by_time: 'по времени', all_of_them: 'все ({n})', nothing_yet: 'пока ничего',
+      statement: 'Текст', prev_arrow: '← Назад', next_arrow: 'Дальше →', contact_colon: 'Связь:',
+      gb_title: 'Оставьте пару слов', gb_intro: 'Всё, что вы напишете, медленно дрейфует здесь вместе с остальными. Я читаю каждое.',
+      gb_name: 'ваше имя (можно не писать)', gb_place: 'где вы сейчас', gb_text: 'несколько слов…',
+      gb_send: 'отправить в космос →', gb_note: 'появится, когда я прочитаю',
+      gb_thanks: 'Получено. Сообщение появится здесь, когда я его прочитаю.', gb_error: 'Что-то пошло не так. Попробуйте позже.',
+      gb_empty: 'Здесь пока пусто.', gb_many: 'Слишком много сообщений. Попробуйте через час.', gb_write: 'напишите хоть пару слов',
+      Xiaohongshu: 'Xiaohongshu', Instagram: 'Instagram', Email: 'Почта',
+      Asia: 'Азия', Europe: 'Европа', Africa: 'Африка', Oceania: 'Океания', 'North America': 'Северная Америка',
+      'South America': 'Южная Америка', Antarctica: 'Антарктида', Elsewhere: 'Где-то ещё'
+    },
+    zh: {
+      about: '关于', contact: '联系', guestbook: '留言',
+      sat: '<span class="oh-sat-more">远方寄来的</span>明信片',
+      another: '再来一张 →', see_all: '全部明信片 →',
+      in_print: '纸本', in_print_caps: '纸本', ask_copy: '想要一本 →',
+      online_edition: '线上版', see_project: '看这个项目 →', more: '更多 →',
+      index: '目录', edition_link: '<i>线上版</i> · 翻页阅读 →', from: '出自 <i>{t}</i>',
+      touch_cover: '轻触封面翻开', close: '合上',
+      prev: '<span aria-hidden="true">‹</span> 上一页', next: '下一页 <span aria-hidden="true">›</span>', close_book: '合上这本书',
+      pc_intro: '<i>远方寄来的明信片</i>——走到哪里，就在哪里拍下的单张。',
+      postcards: '明信片', by_place: '按地点', by_time: '按时间', all_of_them: '全部（{n}）', nothing_yet: '还没有',
+      statement: '阐述', prev_arrow: '← 上一页', next_arrow: '下一页 →', contact_colon: '联系：',
+      gb_title: '留一句话', gb_intro: '你写下的话，会和其他人的一起慢慢漂在这里。每一条我都会读。',
+      gb_name: '你的名字（也可以不写）', gb_place: '你在哪里', gb_text: '写几句……',
+      gb_send: '扔进太空 →', gb_note: '我读过之后才会显示',
+      gb_thanks: '收到了。等我读过，它就会出现在这里。', gb_error: '出了点问题，请稍后再试。',
+      gb_empty: '这里还没有留言。', gb_many: '留言太频繁了，请一小时后再试。', gb_write: '请写点什么',
+      Xiaohongshu: '小红书', Instagram: 'Instagram', Email: '邮箱',
+      Asia: '亚洲', Europe: '欧洲', Africa: '非洲', Oceania: '大洋洲', 'North America': '北美洲',
+      'South America': '南美洲', Antarctica: '南极洲', Elsewhere: '别处'
+    }
+  };
+  var EN = {
+    about: 'About', contact: 'Contact', guestbook: 'Guestbook', another: 'another one →', see_all: 'see them all →',
+    in_print: 'in print', in_print_caps: 'IN PRINT', ask_copy: 'ask for a copy →', online_edition: 'online edition',
+    see_project: 'see the project →', more: 'more →', index: 'index', from: 'from <i>{t}</i>', close_book: 'close the book',
+    postcards: 'postcards', all_of_them: 'all of them ({n})', nothing_yet: 'nothing yet',
+    gb_thanks: 'Thank you — it will appear here once I have read it.', gb_error: 'Something went wrong. Please try again later.',
+    gb_empty: 'No words here yet.', gb_many: 'Too many messages — please try again in an hour.', gb_write: 'please write a few words'
+  };
+  // t('key', {n: 3}) → the word in the current language (English if there is no translation)
+  function t(key, vars) {
+    var s = (T[LANG] && T[LANG][key] != null) ? T[LANG][key] : (EN[key] != null ? EN[key] : key);
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  // a field in the current language: tr(site, 'tagline') reads tagline_ru / tagline_zh, else tagline
+  function tr(obj, field) {
+    if (!obj) return '';
+    if (LANG !== 'en' && obj[field + '_' + LANG]) return obj[field + '_' + LANG];
+    return obj[field];
+  }
+  (function setupLanguage() {
+    document.documentElement.lang = LANG === 'zh' ? 'zh-Hans' : LANG;
+    // the Russian and Chinese fonts are only fetched when someone picks that language
+    var fonts = { ru: 'Cormorant+Garamond:ital,wght@0,400;0,500;1,400', zh: 'Noto+Serif+SC:wght@400;500' };
+    if (fonts[LANG]) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=' + fonts[LANG] + '&display=swap';
+      document.head.appendChild(l);
+    }
+    if (LANG !== 'en') {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+        var v = T[LANG][el.getAttribute('data-i18n')];
+        if (v != null) el.innerHTML = v;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-ph]'), function (el) {
+        var v = T[LANG][el.getAttribute('data-i18n-ph')];
+        if (v != null) el.setAttribute('placeholder', v);
+      });
+    }
+    // EN · RU · 中 — under About / Contact on the home page, top right everywhere else
+    var sw = document.createElement('nav');
+    sw.className = 'lang-sw';
+    sw.setAttribute('aria-label', 'Language');
+    sw.innerHTML = [['en', 'EN'], ['ru', 'RU'], ['zh', '中']].map(function (x) {
+      return '<button type="button" data-lang="' + x[0] + '" lang="' + (x[0] === 'zh' ? 'zh-Hans' : x[0]) + '"' +
+        (x[0] === LANG ? ' aria-current="true"' : '') + '>' + x[1] + '</button>';
+    }).join('<span aria-hidden="true">·</span>');
+    var spot = document.querySelector('.oh-nav');
+    if (spot) spot.appendChild(sw); else document.body.appendChild(sw);
+    sw.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-lang]'); if (!b) return;
+      try { localStorage.setItem('lang', b.getAttribute('data-lang')); } catch (err) {}
+      params.delete('lang');
+      var q = params.toString();
+      location.href = location.pathname + (q ? '?' + q : '') + location.hash;
+    });
+  })();
+
   var ICON_BOOK = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8 7h7"/></svg>';
   var ICON_CAMERA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
@@ -42,13 +156,25 @@
   function projectEmblem(site, p) {
     return (p && p.emblem) || (site.emblems && site.emblems[0] && site.emblems[0].image) || '';
   }
-  // captioned images first, then the batch-added ones that are not already in that list
+  // the project's pictures, in upload order, numbered 1, 2, 3 …
+  // Words for picture N come from the "captions" list (n = its number).
+  // Older projects that still use the "images" list keep working.
   function projectImages(p) {
-    var list = (p.images || []).filter(function (x) { return x && (x.image || x.text); });
-    var used = {};
-    list.forEach(function (x) { if (x.image) used[x.image] = 1; });
+    var list = [], used = {};
+    (p.images || []).forEach(function (x) {
+      if (!x) return;
+      if (x.image) { if (used[x.image]) return; used[x.image] = 1; }
+      if (x.image || x.text) list.push({ image: x.image || '', place: x.place, date: x.date, text: x.text });
+    });
     (p.more_images || []).forEach(function (src) {
       if (src && !used[src]) { used[src] = 1; list.push({ image: src }); }
+    });
+    (p.captions || []).forEach(function (c) {
+      var n = parseInt(c && c.n, 10), im = list[n - 1];
+      if (!im) return;
+      if (c.place) im.place = c.place;
+      if (c.date) im.date = c.date;
+      if (c.text) im.text = c.text;
     });
     return list;
   }
@@ -58,28 +184,23 @@
     if (site.name) $('#oh-cosmo').textContent = site.name;
     if (site.pinyin) $('#oh-pinyin').textContent = site.pinyin;
     $('#contact').href = 'mailto:' + (site.email || '');
-    var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : site.tagline;
+    var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : tr(site, 'tagline');
     $('#tagline').textContent = tag;
 
     // one small picture in the centre: the first one in Settings
     var em = (site.emblems || []).filter(function (e) { return e && e.image; })[0];
     if (em) $('#emblem img').src = em.image; else $('#emblem').hidden = true;
 
-    // every project gets an orbit of its own (add a project → one more ring);
-    // books and zines share the innermost orbit and turn the other way
-    var bodies = [], books = site.books || [], projects = data.projects || [];
-    var ringCount = projects.length + (books.length ? 1 : 0);
-    books.forEach(function (bk, i) {
-      bodies.push({ title: bk.title, note: bk.note, href: bk.project ? '/project.html?p=' + encodeURIComponent(bk.project) : '',
-        ring: 0, phase: i / books.length + 0.25, small: true });
-    });
+    // every project gets an orbit of its own (add a project → one more ring)
+    var bodies = [], projects = data.projects || [];
+    var ringCount = projects.length;
     projects.forEach(function (p, i) {
       bodies.push({ title: p.title, note: p.note, href: '/project.html?p=' + encodeURIComponent(p.slug),
-        ring: i + (books.length ? 1 : 0), phase: (i * 0.382) % 1 });
+        ring: i, phase: (i * 0.382) % 1 });
     });
-    // inner orbits turn faster; books go the other way round
+    // inner orbits turn faster
     function period(r) { return 90 + 40 * r; }
-    function dir(r) { return books.length && r === 0 ? -1 : 1; }
+    function dir(r) { return 1; }
 
     $('#bodies').innerHTML = bodies.map(function (b) {
       var inner = '<span class="oh-title' + (b.small ? ' small' : '') + '">' + esc(b.title) + '</span>' +
@@ -200,12 +321,20 @@
       sat.el.addEventListener('touchstart', function () { clearTimeout(timer); sat.held = true; }, { passive: true });
       sat.el.addEventListener('touchend', function () { timer = setTimeout(function () { sat.held = false; }, 1500); });
 
-      var pop = $('#pc-pop'), shown = -1;
+      // a shuffled deck: every postcard comes up once before any comes back,
+      // and a new round never starts with the one just shown
+      var seen = {};
+      cards = cards.filter(function (c) { if (seen[c.image]) return false; seen[c.image] = 1; return true; });
+      var pop = $('#pc-pop'), deck = [], shown = -1;
+      function shuffle() {
+        deck = cards.map(function (c, i) { return i; });
+        for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+        if (deck.length > 1 && deck[deck.length - 1] === shown) { var t2 = deck[0]; deck[0] = deck[deck.length - 1]; deck[deck.length - 1] = t2; }
+      }
       function another() {
-        var k = Math.floor(Math.random() * cards.length);
-        if (cards.length > 1 && k === shown) k = (k + 1) % cards.length;
-        shown = k;
-        showCard($('#pc-pop-img'), $('#pc-pop-cap'), $('#pc-pop-line'), cards[k]);
+        if (!deck.length) shuffle();
+        shown = deck.pop();
+        showCard($('#pc-pop-img'), $('#pc-pop-cap'), $('#pc-pop-line'), cards[shown]);
       }
       function close() { pop.hidden = true; document.documentElement.classList.remove('lock'); sat.el.focus({ preventScroll: true }); }
       sat.el.addEventListener('click', function () { another(); pop.hidden = false; document.documentElement.classList.add('lock'); $('#pc-pop-x').focus({ preventScroll: true }); });
@@ -215,10 +344,48 @@
       document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
     }).catch(function () {});
 
+    // the printed books: a small black slab floats at the bottom of the page (like 2001's monolith);
+    // click it and the books come up over the page
+    var books = (site.books || []).filter(function (b) { return b && (b.title || b.cover); });
+    if (books.length) {
+      var pr = $('#print'), prPop = $('#pr-pop'), projs = data.projects || [];
+      pr.hidden = false;
+      $('#pr-list').innerHTML = books.map(function (b, k) {
+        var pics = [b.cover].concat(b.photos || []).filter(Boolean);
+        var pj = b.project ? findProject(data, b.project) : null;
+        var links = '';
+        if (site.email) links += '<a href="mailto:' + esc(site.email) + '?subject=' + encodeURIComponent(b.title || 'Book') + '">' + t('ask_copy') + '</a>';
+        if (pj && pj.edition) links += '<a href="/book.html?p=' + encodeURIComponent(pj.slug) + '"><i>' + t('online_edition') + '</i> →</a>';
+        else if (pj) links += '<a href="/project.html?p=' + encodeURIComponent(pj.slug) + '">' + t('see_project') + '</a>';
+        if (b.link) links += '<a href="' + esc(b.link) + '" target="_blank" rel="noopener">' + esc(tr(b, 'link_label') || t('more')) + '</a>';
+        return '<article class="pr-book">' +
+          '<div class="pr-pics">' + (pics.length ? '<img class="pr-main" src="' + esc(pics[0]) + '" alt="' + esc(b.title || '') + '">' : '') +
+            (pics.length > 1 ? '<div class="pr-thumbs">' + pics.map(function (src, i) {
+              return '<button type="button" data-src="' + esc(src) + '"' + (i ? '' : ' aria-current="true"') + ' aria-label="Picture ' + (i + 1) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>';
+            }).join('') + '</div>' : '') + '</div>' +
+          '<div class="pr-text"><span class="pr-k">' + t('in_print_caps') + (books.length > 1 ? ' · ' + (k + 1) + '/' + books.length : '') + '</span>' +
+            '<h2>' + esc(b.title || '') + '</h2>' + (b.note ? '<i class="pr-note">' + esc(tr(b, 'note')) + '</i>' : '') +
+            (b.specs ? '<div class="pr-specs">' + paras(tr(b, 'specs')) + '</div>' : '') +
+            (links ? '<div class="pc-acts pr-acts">' + links + '</div>' : '') + '</div></article>';
+      }).join('');
+      $('#pr-list').addEventListener('click', function (e) {
+        var t = e.target.closest('.pr-thumbs button'); if (!t) return;
+        var book = t.closest('.pr-book');
+        book.querySelector('.pr-main').src = t.getAttribute('data-src');
+        Array.prototype.forEach.call(book.querySelectorAll('.pr-thumbs button'), function (x) { x.removeAttribute('aria-current'); });
+        t.setAttribute('aria-current', 'true');
+      });
+      var prClose = function () { prPop.hidden = true; document.documentElement.classList.remove('lock'); pr.focus({ preventScroll: true }); };
+      pr.addEventListener('click', function () { prPop.hidden = false; prPop.scrollTop = 0; document.documentElement.classList.add('lock'); $('#pr-pop-x').focus({ preventScroll: true }); });
+      $('#pr-pop-x').addEventListener('click', prClose);
+      prPop.addEventListener('click', function (e) { if (e.target === prPop || e.target.id === 'pr-list') prClose(); });
+      document.addEventListener('keydown', function (e) { if (!prPop.hidden && e.key === 'Escape') prClose(); });
+    }
+
     var social = '';
-    if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">Xiaohongshu</a>';
+    if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">' + t('Xiaohongshu') + '</a>';
     if (site.instagram) social += '<a href="' + esc(site.instagram) + '" target="_blank" rel="noopener">Instagram</a>';
-    if (site.email) social += '<a href="mailto:' + esc(site.email) + '">Email</a>';
+    if (site.email) social += '<a href="mailto:' + esc(site.email) + '">' + t('Email') + '</a>';
     $('#social').innerHTML = social;
   }
 
@@ -249,7 +416,7 @@
 
     // the statement sits at the top, all of it, like a wall text
     var st = p.statement || {};
-    $('#statement').innerHTML = (st.pages || []).map(function (pg) { return paras(pg.text); }).join('');
+    $('#statement').innerHTML = (st.pages || []).map(function (pg) { return paras(tr(pg, 'text')); }).join('');
 
     var imgs = projectImages(p);
     var first = imgs.filter(function (x) { return x.image; })[0];
@@ -265,8 +432,7 @@
     // the index: small prints in rows, captions underneath
     $('#grid').innerHTML = imgs.map(function (im, i) {
       var inner = im.image ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '" loading="lazy">' : textThumb(im);
-      var cap = caption(im) || String(i + 1);
-      return '<figure class="wk-cell"><button type="button" data-i="' + i + '" aria-label="Open image ' + (i + 1) + '">' + inner + '</button><figcaption>' + cap + '</figcaption></figure>';
+      return '<figure class="wk-cell"><button type="button" data-i="' + i + '" aria-label="Open image ' + (i + 1) + '">' + inner + '</button><figcaption>' + (i + 1) + '</figcaption></figure>';
     }).join('');
 
     // one image at a time, opened on top of the index so going back keeps your place
@@ -277,7 +443,7 @@
       $('#v-media').innerHTML = im.image ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (cur + 1)) + '">' : textThumb(im);
       $('#v-num').textContent = (cur + 1) + '/' + imgs.length;
       var line = caption(im);
-      $('#v-cap').innerHTML = (line ? '<p>' + line + ', from <i>' + esc(p.title) + '</i></p>' : '<p>from <i>' + esc(p.title) + '</i></p>') +
+      $('#v-cap').innerHTML = '<p>' + (line ? line + ', ' : '') + t('from', { t: esc(p.title) }) + '</p>' +
         (im.image && im.text ? '<div class="wk-v-text">' + paras(im.text) + '</div>' : '');
     }
     function open(i, push) {
@@ -326,13 +492,13 @@
     // the pages: title page, the statement, then every image with its words, then the colophon
     var pages = [];
     pages.push('<div class="bk-title-page"><h1>' + esc(p.title) + '</h1><p>' + esc(site.name || 'Cosmo') + (p.year ? '<br>' + esc(p.year) : '') + '</p></div>');
-    (st.pages || []).forEach(function (pg) { if (pg.text) pages.push('<div class="bk-text">' + paras(pg.text) + '</div>'); });
+    (st.pages || []).forEach(function (pg) { if (pg.text) pages.push('<div class="bk-text">' + paras(tr(pg, 'text')) + '</div>'); });
     imgs.forEach(function (im, i) {
       if (!im.image) { pages.push('<div class="bk-text">' + paras(im.text) + '</div>'); return; }
       pages.push('<figure class="bk-fig"><img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '">' +
         '<figcaption>' + (caption(im) ? '<span class="bk-cap">' + caption(im) + '</span>' : '') + (im.text ? '<div class="bk-words">' + paras(im.text) + '</div>' : '') + '</figcaption></figure>');
     });
-    pages.push('<div class="bk-text bk-colophon"><p><a href="' + back + '">close the book</a></p></div>');
+    pages.push('<div class="bk-text bk-colophon"><p><a href="' + back + '">' + t('close_book') + '</a></p></div>');
 
     // closed book
     if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
@@ -395,7 +561,7 @@
   function renderPaged(site, pages, tail) {
     var n = pages.length + (tail ? 1 : 0), cur = 0;
     function draw() {
-      var html = cur < pages.length ? '<div class="body">' + paras(pages[cur].text) + '</div>' : tail;
+      var html = cur < pages.length ? '<div class="body">' + paras(tr(pages[cur], 'text')) + '</div>' : tail;
       $('#pages').innerHTML = html;
       $('#pgnum').textContent = pad(cur + 1) + ' / ' + pad(n);
       $('#prev').setAttribute('aria-disabled', cur === 0 ? 'true' : 'false');
@@ -428,7 +594,7 @@
   function renderAbout(site) {
     $('#name').innerHTML = nameBlock(site);
     $('#emblem img').src = (site.emblems && site.emblems[0] && site.emblems[0].image) || '';
-    $('#about').innerHTML = paras(site.about);
+    $('#about').innerHTML = paras(tr(site, 'about'));
     $('#about-email').href = 'mailto:' + (site.email || '');
     $('#about-email').textContent = site.email || '';
   }
@@ -444,20 +610,29 @@
     line.textContent = c.line || '';
   }
 
+  // dates can be written any way (2026.3.4, 2026-03, March 2026 …): the year is the first 4-digit number
+  function cardYear(c) { var m = String(c.date || '').match(/\d{4}/); return m ? m[0] : '—'; }
+  function cardKey(c) {
+    var d = String(c.date || ''), y = d.match(/\d{4}/);
+    if (!y) return '0000';
+    var rest = d.replace(y[0], ' ').match(/\d{1,2}/g) || [];
+    return y[0] + rest.slice(0, 2).map(function (n) { return ('0' + n).slice(-2); }).join('');
+  }
+
   function renderPostcards(site) {
     $('#name').innerHTML = nameBlock(site);
     getJSON('/content/postcards.json').then(function (pc) {
       var cards = ((pc && pc.postcards) || []).filter(function (c) { return c && c.image; })
-        .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+        .sort(function (a, b) { return cardKey(b).localeCompare(cardKey(a)); });
       var country = params.get('country'), year = params.get('year'), all = params.get('all');
-      var here = '<a href="/">index</a> · ';
+      var here = '<a href="/">' + t('index') + '</a> · ';
 
       if (!country && !year && !all) {
         // the ways in
-        $('#crumb').innerHTML = here + '<i>postcards</i>';
+        $('#crumb').innerHTML = here + '<i>' + t('postcards') + '</i>';
         var regions = {}, years = {};
         cards.forEach(function (c) {
-          var r = c.region || 'Elsewhere', n = c.country || 'Elsewhere', y = String(c.date || '').slice(0, 4) || '—';
+          var r = c.region || 'Elsewhere', n = c.country || 'Elsewhere', y = cardYear(c);
           regions[r] = regions[r] || {};
           regions[r][n] = (regions[r][n] || 0) + 1;
           years[y] = (years[y] || 0) + 1;
@@ -466,12 +641,12 @@
           var list = Object.keys(regions[r]).sort().map(function (n) {
             return '<li><a href="?country=' + encodeURIComponent(n) + '">' + esc(n) + '</a> <span class="pc-n">' + regions[r][n] + '</span></li>';
           }).join('');
-          return '<h3 class="pc-region">' + esc(r) + '</h3><ul class="pc-list">' + list + '</ul>';
-        }).join('') || '<p class="pc-empty">nothing yet</p>';
+          return '<h3 class="pc-region">' + esc(t(r)) + '</h3><ul class="pc-list">' + list + '</ul>';
+        }).join('') || '<p class="pc-empty">' + t('nothing_yet') + '</p>';
         $('#by-time').innerHTML = Object.keys(years).sort().reverse().map(function (y) {
           return '<li><a href="?year=' + encodeURIComponent(y) + '">' + esc(y) + '</a> <span class="pc-n">' + years[y] + '</span></li>';
         }).join('');
-        $('#all-link').textContent = 'all of them (' + cards.length + ')';
+        $('#all-link').textContent = t('all_of_them', { n: cards.length });
         $('#index').hidden = false;
         return;
       }
@@ -480,11 +655,11 @@
       var title = country || year || 'all';
       var list = cards.filter(function (c) {
         if (country) return c.country === country;
-        if (year) return String(c.date || '').slice(0, 4) === year;
+        if (year) return cardYear(c) === year;
         return true;
       });
       document.title = title + ' — Postcards — Cosmo';
-      $('#crumb').innerHTML = here + '<a href="/postcards.html">postcards</a> · <i>' + esc(title) + '</i> <span class="pc-n">' + list.length + '</span>';
+      $('#crumb').innerHTML = here + '<a href="/postcards.html">' + t('postcards') + '</a> · <i>' + esc(title === 'all' ? t('all_of_them', { n: '' }).replace(/\s*[（(]\s*[)）]/, '') : title) + '</i> <span class="pc-n">' + list.length + '</span>';
       $('#grid').innerHTML = list.map(function (c, i) {
         return '<button type="button" class="pc-cell" data-i="' + i + '" aria-label="' + esc(cardCaption(c)) + '">' +
           '<img src="' + esc(c.image) + '" alt="" loading="lazy"></button>';
@@ -512,6 +687,83 @@
     });
   }
 
+  /* ---------------- GUESTBOOK ---------------- */
+  function when(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+  }
+  function gbRow(m, admin) {
+    var by = [m.name || '—', m.place].filter(Boolean).map(esc).join(', ');
+    return '<li class="gb-msg' + (admin && !m.approved ? ' gb-pending' : '') + '" data-id="' + m.id + '">' +
+      '<span class="gb-date">' + when(m.created) + '</span>' +
+      '<div><p class="gb-text">' + esc(m.text).replace(/\n/g, '<br>') + '</p><i class="gb-by">— ' + by + '</i>' +
+      (admin ? '<div class="gb-tools">' + (m.approved ? '<button type="button" data-act="hide">hide</button>' : '<button type="button" data-act="approve">approve ✓</button>') +
+        '<button type="button" data-act="delete">delete</button>' + (m.approved ? '' : '<span class="gb-flag">waiting</span>') + '</div>' : '') +
+      '</div></li>';
+  }
+  function renderGuestbook(site) {
+    $('#name').innerHTML = nameBlock(site);
+    $('#crumb').innerHTML = '<a href="/">' + t('index') + '</a> · <i>' + t('guestbook') + '</i>';
+    var list = $('#gb-list'), form = $('#gb-form'), status = $('#gb-status');
+    function load() {
+      return fetch('/api/guestbook', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        var ms = (d && d.messages) || [];
+        list.innerHTML = ms.length ? ms.map(function (m) { return gbRow(m, false); }).join('') : '<li class="gb-none">' + t('gb_empty') + '</li>';
+      }).catch(function () { list.innerHTML = ''; });
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = form.text.value.trim();
+      if (!text) { status.textContent = t('gb_write'); form.text.focus(); return; }
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true; status.textContent = '…';
+      fetch('/api/guestbook', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.who.value, place: form.where.value, text: text, website: form.website.value, lang: LANG }) })
+        .then(function (r) {
+          if (r.status === 429) throw new Error('many');
+          if (!r.ok) throw new Error('bad');
+          form.reset(); status.textContent = t('gb_thanks');
+        })
+        .catch(function (err) { status.textContent = err.message === 'many' ? t('gb_many') : t('gb_error'); })
+        .then(function () { btn.disabled = false; });
+    });
+
+    // you: cosmolee.work/guestbook.html#admin → type your secret once (kept only in this browser tab)
+    if (location.hash !== '#admin') { load(); return; }
+    var box = $('#gb-admin'); box.hidden = false;
+    var key = '';
+    try { key = sessionStorage.getItem('gb-key') || ''; } catch (e) {}
+    function adminLoad() {
+      return fetch('/api/guestbook/admin', { headers: { Authorization: 'Bearer ' + key }, cache: 'no-store' }).then(function (r) {
+        if (r.status === 401) throw new Error('key');
+        return r.json();
+      }).then(function (d) {
+        var ms = (d && d.messages) || [], waiting = ms.filter(function (m) { return !m.approved; }).length;
+        $('#gb-admin-note').textContent = waiting + ' waiting · ' + ms.length + ' in all';
+        $('#gb-admin-key').hidden = true;
+        list.innerHTML = ms.length ? ms.map(function (m) { return gbRow(m, true); }).join('') : '<li class="gb-none">No messages yet.</li>';
+      }).catch(function (err) {
+        $('#gb-admin-key').hidden = false;
+        $('#gb-admin-note').textContent = err.message === 'key' ? 'That secret did not work.' : 'Could not reach the guestbook.';
+      });
+    }
+    $('#gb-admin-key').addEventListener('submit', function (e) {
+      e.preventDefault();
+      key = $('#gb-admin-key').secret.value;
+      try { sessionStorage.setItem('gb-key', key); } catch (err) {}
+      $('#gb-admin-key').secret.value = '';
+      adminLoad();
+    });
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]'); if (!b) return;
+      var id = b.closest('[data-id]').getAttribute('data-id'), act = b.getAttribute('data-act');
+      if (act === 'delete' && !confirm('Delete this message for good?')) return;
+      fetch('/api/guestbook/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+        body: JSON.stringify({ id: id, action: act }) }).then(adminLoad);
+    });
+    if (key) adminLoad(); else $('#gb-admin-key').hidden = false;
+  }
+
   Promise.all([getJSON('/content/site.json'), getJSON('/content/projects.json')]).then(function (r) {
     var site = r[0], data = r[1];
     if (page === 'home') renderHome(site, data);
@@ -520,6 +772,7 @@
     if (page === 'statement') renderStatement(site, data);
     if (page === 'about') renderAbout(site);
     if (page === 'postcards') renderPostcards(site);
+    if (page === 'guestbook') renderGuestbook(site);
   }).catch(function (err) {
     console.error(err);
   });

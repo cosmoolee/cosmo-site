@@ -2,6 +2,8 @@
   "name": "Cosmo",
   "pinyin": "LI YIHONG",
   "tagline": "I opened myself to the gentle indifference of the world",
+  "tagline_ru": "Я открыл себя ласковому равнодушию мира",
+  "tagline_zh": "我向这个世界温柔的冷漠敞开了自己",
   "email": "18201869975@163.com",
   "xiaohongshu": "https://xhslink.cn/o/9Ych9ZWqG5P",
   "instagram": "https://www.instagram.com/ez4bugs?avpt=MWo4d2JvajZ3ZW1kaQ%3D%3D&utm_source=qr",
@@ -16,7 +18,7 @@
     {
       "title": "So Long and Thanks for All the Fish",
       "note": "photobook & e-book",
-      "project": ""
+      "project": "SO-LONG"
     }
   ]
 }

@@ -20,8 +20,9 @@
     <span class="oh-pinyin" id="oh-pinyin">LI YIHONG</span>
   </a>
   <nav class="oh-nav" aria-label="Main">
-    <a href="/about.html">About</a>
-    <a href="#" id="contact">Contact</a>
+    <a href="/about.html" data-i18n="about">About</a>
+    <a href="#" id="contact" data-i18n="contact">Contact</a>
+    <a href="/guestbook.html" data-i18n="guestbook">Guestbook</a>
   </nav>
 </header>
 
@@ -33,7 +34,7 @@
     <div class="oh-emblem" id="emblem"><img src="/images/emblem-sunflower.jpg" alt=""></div>
     <span class="oh-sat-ring" id="sat-ring" aria-hidden="true" hidden></span>
     <button type="button" class="oh-sat" id="sat" hidden aria-label="Postcards from elsewhere — show one">
-      <span class="oh-sat-dot" aria-hidden="true"></span><i>postcards<span class="oh-sat-more"> from elsewhere</span></i>
+      <span class="oh-sat-dot" aria-hidden="true"></span><i data-i18n="sat">postcards<span class="oh-sat-more"> from elsewhere</span></i>
     </button>
   </div>
 </main>
@@ -46,13 +47,20 @@
     <figcaption><span class="pc-cap" id="pc-pop-cap"></span><i class="pc-line" id="pc-pop-line"></i></figcaption>
   </figure>
   <div class="pc-acts">
-    <button type="button" id="pc-pop-again">another one →</button>
-    <a href="/postcards.html">see them all →</a>
+    <button type="button" id="pc-pop-again" data-i18n="another">another one →</button>
+    <a href="/postcards.html" data-i18n="see_all">see them all →</a>
   </div>
+</div>
+
+<!-- the printed books: opened from the "in print" line at the bottom -->
+<div class="pc-light pr-light" id="pr-pop" role="dialog" aria-modal="true" aria-label="In print" hidden>
+  <button type="button" class="pc-x" id="pr-pop-x" aria-label="Close">×</button>
+  <div class="pr-list" id="pr-list"></div>
 </div>
 
 <footer class="oh-foot">
   <i class="oh-tagline" id="tagline"></i>
+  <button type="button" class="oh-print" id="print" hidden><i data-i18n="in_print">in print</i> →</button>
   <nav class="oh-social" id="social" aria-label="Elsewhere"></nav>
 </footer>
 <script src="/assets/site.js"></script>
