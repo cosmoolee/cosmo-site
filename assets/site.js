@@ -49,6 +49,8 @@
   var T = {
     ru: {
       about: 'О себе', contact: 'Связаться', guestbook: 'Гостевая книга', thanks: 'с благодарностью',
+      copy: '© {y} Li Yihong · все права защищены',
+      rights: 'Все фотографии и тексты на этом сайте © Li Yihong. Пожалуйста, спросите разрешения, прежде чем использовать их.',
       sat: 'открытки<span class="oh-sat-more"> издалека</span>',
       another: 'ещё одну →', see_all: 'все открытки →',
       in_print: 'в печати', in_print_caps: 'В ПЕЧАТИ', ask_copy: 'хочу экземпляр →',
@@ -70,6 +72,8 @@
     },
     zh: {
       about: '关于', contact: '联系', guestbook: '留言', thanks: '谢谢',
+      copy: '© {y} 李奕宏 · 保留所有权利',
+      rights: '本网站所有照片和文字版权归李奕宏所有，使用前请先征得我的同意。',
       sat: '<span class="oh-sat-more">远方寄来的</span>明信片',
       another: '再来一张 →', see_all: '全部明信片 →',
       in_print: '纸本', in_print_caps: '纸本', ask_copy: '想要一本 →',
@@ -91,7 +95,9 @@
     }
   };
   var EN = {
-    about: 'About', contact: 'Contact', guestbook: 'Guestbook', thanks: 'with thanks to', another: 'another one →', see_all: 'see them all →',
+    about: 'About', contact: 'Contact', guestbook: 'Guestbook', thanks: 'with thanks to',
+    copy: '© {y} Li Yihong · all rights reserved',
+    rights: 'All photographs and texts on this site are © Li Yihong. Please ask before using them.', another: 'another one →', see_all: 'see them all →',
     in_print: 'in print', in_print_caps: 'IN PRINT', ask_copy: 'ask for a copy →', online_edition: 'online edition',
     see_project: 'see the project →', more: 'more →', index: 'index', from: 'from <i>{t}</i>', close_book: 'close the book',
     postcards: 'postcards', all_of_them: 'all of them ({n})', nothing_yet: 'nothing yet',
@@ -131,6 +137,23 @@
       });
     }
     // EN · RU · 中 — under About / Contact on the home page, top right everywhere else
+    // © line: in the home footer, and at the foot of every other page (not inside the book)
+    var year = new Date().getFullYear();
+    var copyEl = document.querySelector('.oh-copy');
+    if (!copyEl && !document.querySelector('.bk')) {
+      copyEl = document.createElement('small');
+      copyEl.className = 'site-copy site-copy-page';
+      document.body.appendChild(copyEl);
+    }
+    if (copyEl) copyEl.textContent = t('copy', { y: year });
+    var rightsEl = document.getElementById('rights');
+    if (rightsEl) rightsEl.textContent = t('rights');
+
+    // the photographs: no right-click "save image", no dragging them out, no long-press save on phones.
+    // (This only stops casual copying; the © line and the server's hotlink guard do the rest.)
+    document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('img, .pc-light, .wk-view')) e.preventDefault(); });
+    document.addEventListener('dragstart', function (e) { if (e.target.tagName === 'IMG') e.preventDefault(); });
+
     var sw = document.createElement('nav');
     sw.className = 'lang-sw';
     sw.setAttribute('aria-label', 'Language');

@@ -562,3 +562,19 @@ html:lang(zh-Hans) body, html:lang(zh-Hans) body * { font-family: 'EB Garamond',
   .gb-form { grid-template-columns: 1fr; }
   .gb-msg { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ================= © and keeping the photographs on this site ================= */
+img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.oh-foot-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.site-copy { font-size: 10.5px; opacity: .5; letter-spacing: .02em; white-space: nowrap; }
+.site-copy-page { display: block; margin: 90px 0 28px; padding: 0 30px; }
+.about-rights { font-size: 13px; opacity: .75; }
+@media (min-width: 701px) {
+  /* hangs under the links without making the footer taller, so the picture stays centred */
+  .oh-foot-right { position: relative; }
+  .oh-copy { position: absolute; right: 0; top: 100%; margin-top: 2px; }
+}
+@media (max-width: 700px) {
+  .oh-foot-right { align-items: flex-start; order: 3; }
+  .site-copy-page { padding: 0 18px; margin-top: 64px; }
+}
