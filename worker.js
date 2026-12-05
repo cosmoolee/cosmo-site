@@ -10,6 +10,10 @@ const PER_HOUR = 5; // messages one visitor may send in an hour
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // pictures may only be shown on this site: another website embedding them gets a refusal
+    if (url.pathname.startsWith('/images/') && !fromHere(request, url)) {
+      return new Response('Images on this site are © Li Yihong.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
     if (url.pathname === '/api/guestbook' || url.pathname === '/api/guestbook/admin') {
       try {
         return await guestbook(request, env, url);
@@ -20,6 +24,16 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
+// no Referer (opened directly, or a privacy-minded browser) is allowed; a Referer from another site is not
+function fromHere(request, url) {
+  const ref = request.headers.get('Referer');
+  if (!ref) return true;
+  let host;
+  try { host = new URL(ref).hostname; } catch (e) { return true; }
+  return host === url.hostname || host === 'cosmolee.work' || host.endsWith('.cosmolee.work') ||
+    host.endsWith('.workers.dev') || host === 'localhost' || host === '127.0.0.1';
+}
 
 let ready = false;
 async function setup(env) {
