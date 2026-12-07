@@ -41,11 +41,19 @@
       "line": ""
     },
     {
-      "image": "/images/DSCF1278.webp",
+      "image": "/images/DSCF0203.webp",
       "city": "Beijing",
       "country": "China",
       "region": "Asia",
       "date": "2026.9",
+      "line": ""
+    },
+    {
+      "image": "/images/DSCF1737.webp",
+      "city": "",
+      "country": "China",
+      "region": "Asia",
+      "date": "2026.10",
       "line": ""
     }
   ]
