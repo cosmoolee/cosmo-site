@@ -1,12 +1,55 @@
 <!doctype html>
-<html>
+<html lang="zh-Hans">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Cosmo — 后台</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>后台 · Cosmo</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+<!-- sign in: the same secret (ADMIN_TOKEN) you use for the guestbook -->
+<section class="login" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <h1>Cosmo <small>后台</small></h1>
+    <p class="muted">输入你在 Cloudflare 设置的 ADMIN_TOKEN（和留言板管理用的是同一个）。</p>
+    <input type="text" name="username" value="cosmo" autocomplete="username" hidden>
+    <input type="password" name="token" placeholder="密钥" autocomplete="current-password" required>
+    <label class="check"><input type="checkbox" name="remember" checked> 在这台设备上记住我</label>
+    <button type="submit" class="btn primary">进入 →</button>
+    <p class="err" id="login-err"></p>
+  </form>
+</section>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <a class="brand" href="#/">Cosmo <small>后台</small></a>
+    <nav class="tabs" id="tabs">
+      <a href="#/" data-tab="projects">作品项目</a>
+      <a href="#/postcards" data-tab="postcards">旅途札记</a>
+      <a href="#/shop" data-tab="shop">纸上之物</a>
+      <a href="#/home" data-tab="home">首页 · 夜间</a>
+      <a href="#/about" data-tab="about">关于 · 联系</a>
+      <a href="/guestbook.html#admin" target="_blank" rel="noopener">留言 ↗</a>
+    </nav>
+    <div class="top-right">
+      <span class="save" id="save-state"></span>
+      <a class="btn ghost small" href="/" target="_blank" rel="noopener">看网站 ↗</a>
+      <button type="button" class="btn ghost small" id="logout">退出</button>
+    </div>
+  </header>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- one picture's words -->
+<div class="modal" id="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/admin/sortable.min.js"></script>
+<script src="/admin/admin.js"></script>
 </body>
 </html>

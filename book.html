@@ -12,17 +12,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<script>try{if(localStorage.getItem('cosmo-night')==='1')document.documentElement.classList.add('night')}catch(e){}</script>
+
 </head>
 <body data-page="book" class="bk">
 <div class="bk-closed" id="closed">
   <button type="button" class="bk-volume" id="volume" aria-label="Open the book">
     <span class="bk-leaf-under" aria-hidden="true"><span class="bk-under-text" id="under-text"></span></span>
     <span class="bk-cover" id="cover">
-      <img id="cover-img" src="" alt="">
-      <span class="bk-cover-text"><span class="bk-cover-title" id="cover-title"></span><span class="bk-cover-by" id="cover-by"></span></span>
+      <img id="cover-img" alt="">
     </span>
+    <span class="bk-vellum" id="vellum" aria-hidden="true"></span>
   </button>
-  <p class="bk-hint" data-i18n="touch_cover">touch the cover to open</p>
+  <p class="bk-hint" id="hint" data-i18n="lift">touch to lift the page</p>
   <a class="bk-leave" id="leave" href="/" data-i18n="close">close</a>
 </div>
 

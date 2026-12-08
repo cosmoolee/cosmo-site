@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<script>try{if(localStorage.getItem('cosmo-night')==='1')document.documentElement.classList.add('night')}catch(e){}</script>
+
 </head>
 <body data-page="home" class="oh">
 <header class="oh-top">
@@ -31,10 +33,12 @@
     <div class="oh-rings" id="rings" aria-hidden="true"></div>
     <h1 class="oh-sr">Projects, books and zines</h1>
     <ul class="oh-bodies" id="bodies"></ul>
-    <div class="oh-emblem" id="emblem"><img src="/images/emblem-sunflower.jpg" alt=""></div>
+    <button type="button" class="oh-emblem" id="emblem" aria-label="Day / night" aria-pressed="false">
+      <span class="oh-flip"><img class="oh-face" id="em-day" src="/images/emblem-sunflower.jpg" alt=""><img class="oh-face oh-face-back" id="em-night" alt=""></span>
+    </button>
     <span class="oh-sat-ring" id="sat-ring" aria-hidden="true" hidden></span>
-    <button type="button" class="oh-sat" id="sat" hidden aria-label="Postcards from elsewhere — show one">
-      <span class="oh-sat-dot" aria-hidden="true"></span><i data-i18n="sat">postcards<span class="oh-sat-more"> from elsewhere</span></i>
+    <button type="button" class="oh-sat" id="sat" hidden aria-label="Notes from the road — show one">
+      <span class="oh-sat-dot" aria-hidden="true"></span><i data-i18n="sat">notes<span class="oh-sat-more"> from the road</span></i>
     </button>
   </div>
 </main>
@@ -52,18 +56,12 @@
   </div>
 </div>
 
-<!-- the printed books: opened from the "in print" line at the bottom -->
-<div class="pc-light pr-light" id="pr-pop" role="dialog" aria-modal="true" aria-label="In print" hidden>
-  <button type="button" class="pc-x" id="pr-pop-x" aria-label="Close">×</button>
-  <div class="pr-list" id="pr-list"></div>
-</div>
-
 <footer class="oh-foot">
   <div class="oh-foot-left">
     <i class="oh-tagline" id="tagline"></i>
     <i class="oh-thanks" id="thanks" hidden></i>
   </div>
-  <button type="button" class="oh-print" id="print" hidden><i data-i18n="in_print">in print</i> →</button>
+  <a class="oh-print" id="print" href="/shop.html"><i data-i18n="in_print">printed matter</i> →</a>
   <div class="oh-foot-right">
     <nav class="oh-social" id="social" aria-label="Elsewhere"></nav>
     <small class="oh-copy site-copy"></small>

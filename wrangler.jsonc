@@ -8,8 +8,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/api/*", "/images/*"]
+    "run_worker_first": ["/api/*", "/images/*", "/media/*", "/content/*"]
   },
+  // where /admin keeps uploaded pictures and saved texts (Workers KV namespace "cosmo-store")
+  "kv_namespaces": [
+    { "binding": "KV", "id": "52cb41170ecf4033a83304492bbcbaae" }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

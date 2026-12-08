@@ -1,8 +1,12 @@
 /* Cosmo — the small server behind cosmolee.work.
-   Every page and picture is served as it is; only /api/guestbook is handled here.
-   Messages live in a Cloudflare D1 database (binding "DB").
-   New messages are hidden until you approve them at /guestbook.html#admin
-   with the secret ADMIN_TOKEN you set in Cloudflare (Settings → Variables and Secrets). */
+   Pages and the pictures in /images are served as they are. Handled here:
+   · /api/guestbook — messages, kept in a Cloudflare D1 database (binding "DB"); approve them at /guestbook.html#admin
+   · /admin — your own editor. Pictures you upload there and the texts you change are kept in
+     Cloudflare R2 (binding "MEDIA", bucket "cosmo-media") — or in Workers KV (binding "KV") if you use that instead —
+     so a change shows on the site at once, with no new deploy.
+   · /content/*.json — the newest version saved from /admin; until the first save, the files in GitHub.
+   · /media/* — pictures uploaded from /admin.
+   Everything behind /admin needs the secret ADMIN_TOKEN you set in Cloudflare (Settings → Variables and Secrets). */
 
 const MAX = { name: 60, place: 60, text: 1200 };
 const PER_HOUR = 5; // messages one visitor may send in an hour
@@ -11,8 +15,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     // pictures may only be shown on this site: another website embedding them gets a refusal
-    if (url.pathname.startsWith('/images/') && !fromHere(request, url)) {
+    if ((url.pathname.startsWith('/images/') || url.pathname.startsWith('/media/')) && !fromHere(request, url)) {
       return new Response('Images on this site are © Li Yihong.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    }
+    try {
+      if (url.pathname.startsWith('/media/')) return await media(request, env, url);
+      if (/^\/content\/(site|projects|postcards)\.json$/.test(url.pathname)) return await content(request, env, url);
+      if (url.pathname.startsWith('/api/admin/')) return await adminApi(request, env, url);
+    } catch (err) {
+      return json({ error: 'server', detail: String(err && err.message || err).slice(0, 200) }, 500);
     }
     if (url.pathname === '/api/guestbook' || url.pathname === '/api/guestbook/admin') {
       try {
@@ -104,6 +115,102 @@ async function guestbook(request, env, url) {
     return json({ ok: true });
   }
   return json({ error: 'method' }, 405);
+}
+
+/* ---------------- storage for /admin: R2 if it is bound, otherwise KV ---------------- */
+function store(env) {
+  if (env.MEDIA) return {
+    kind: 'r2',
+    async get(key) { const o = await env.MEDIA.get(key); return o ? { body: o.body, type: (o.httpMetadata && o.httpMetadata.contentType) || '' } : null; },
+    put(key, value, type) { return env.MEDIA.put(key, value, { httpMetadata: { contentType: type } }); },
+    async keep(key, value, type) { return env.MEDIA.put(key, value, { httpMetadata: { contentType: type } }); },
+    async list(prefix) { const r = await env.MEDIA.list({ prefix, limit: 1000 }); return r.objects.map((o) => o.key); }
+  };
+  if (env.KV) return {
+    kind: 'kv',
+    async get(key) {
+      const r = await env.KV.getWithMetadata(key, { type: 'stream' });
+      return r && r.value ? { body: r.value, type: (r.metadata && r.metadata.type) || '' } : null;
+    },
+    put(key, value, type) { return env.KV.put(key, value, { metadata: { type } }); },
+    keep(key, value, type) { return env.KV.put(key, value, { metadata: { type }, expirationTtl: 60 * 60 * 24 * 120 }); },
+    async list(prefix) { const r = await env.KV.list({ prefix, limit: 1000 }); return r.keys.map((k) => k.name); }
+  };
+  return null;
+}
+
+// /content/site.json etc.: what /admin saved last; before the first save, the file in the repository
+async function content(request, env, url) {
+  const st = store(env);
+  if (st && request.method === 'GET') {
+    const name = url.pathname.slice(1);
+    const got = await st.get(name);
+    if (got) return new Response(got.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' } });
+  }
+  return env.ASSETS.fetch(request);
+}
+
+// pictures uploaded from /admin; they never change once uploaded, so browsers may keep them
+async function media(request, env, url) {
+  const st = store(env);
+  if (!st) return new Response('Not found', { status: 404 });
+  const cache = caches.default;
+  const key = new Request(url.origin + url.pathname);
+  let res = await cache.match(key);
+  if (res) return res;
+  const got = await st.get(decodeURIComponent(url.pathname.slice(1)));
+  if (!got) return new Response('Not found', { status: 404 });
+  res = new Response(got.body, { headers: { 'Content-Type': got.type || 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+  await cache.put(key, res.clone());
+  return res;
+}
+
+const NAMES = ['site', 'projects', 'postcards'];
+const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/avif': 'avif' };
+async function adminApi(request, env, url) {
+  if (!(await isAdmin(request, env))) return json({ error: 'not allowed' }, 401);
+  const st = store(env);
+  const path = url.pathname.replace(/^\/api\/admin\//, '');
+  if (path === 'ping') return json({ ok: true, storage: st ? st.kind : null });
+  if (!st) return json({ error: 'no storage — bind an R2 bucket as MEDIA (or a KV namespace as KV) in wrangler.jsonc' }, 503);
+
+  // save one of the three content files (and keep a dated copy, in case you want an old version back)
+  const m = /^content\/([a-z]+)$/.exec(path);
+  if (m && NAMES.includes(m[1])) {
+    if (request.method !== 'PUT') return json({ error: 'method' }, 405);
+    const text = await request.text();
+    if (text.length > 2_000_000) return json({ error: 'too big' }, 413);
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return json({ error: 'not json' }, 400); }
+    if (!data || typeof data !== 'object') return json({ error: 'not json' }, 400);
+    const body = JSON.stringify(data, null, 2);
+    await st.put('content/' + m[1] + '.json', body, 'application/json');
+    await st.keep('history/' + m[1] + '/' + new Date().toISOString().replace(/[:.]/g, '-') + '.json', body, 'application/json');
+    return json({ ok: true, saved: Date.now() });
+  }
+  // the dated copies of a content file: GET history/site → list, GET history/site/<file> → that copy
+  const h = /^history\/([a-z]+)(?:\/([\w.-]+))?$/.exec(path);
+  if (h && NAMES.includes(h[1]) && request.method === 'GET') {
+    if (!h[2]) return json({ versions: (await st.list('history/' + h[1] + '/')).map((k) => k.split('/').pop()).sort().reverse().slice(0, 60) });
+    const got = await st.get('history/' + h[1] + '/' + h[2]);
+    return got ? new Response(got.body, { headers: { 'Content-Type': 'application/json; charset=utf-8' } }) : json({ error: 'not found' }, 404);
+  }
+  // one picture, already made smaller by the browser
+  if (path === 'upload') {
+    if (request.method !== 'POST') return json({ error: 'method' }, 405);
+    const type = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+    if (!TYPES[type]) return json({ error: 'only pictures (webp, jpg, png, gif, avif)' }, 415);
+    const buf = await request.arrayBuffer();
+    if (!buf.byteLength) return json({ error: 'empty' }, 400);
+    if (buf.byteLength > 24 * 1024 * 1024) return json({ error: 'too big (max 24 MB)' }, 413);
+    const base = (url.searchParams.get('name') || 'image').replace(/\.[^.]*$/, '').normalize('NFKD')
+      .replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 40).toLowerCase() || 'image';
+    const d = new Date(), rand = [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const key = 'media/' + d.getUTCFullYear() + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + rand + '-' + base + '.' + TYPES[type];
+    await st.put(key, buf, type);
+    return json({ ok: true, url: '/' + key, bytes: buf.byteLength });
+  }
+  return json({ error: 'unknown' }, 404);
 }
 
 async function isAdmin(request, env) {

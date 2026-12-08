@@ -51,15 +51,15 @@
       about: 'О себе', contact: 'Связаться', guestbook: 'Гостевая книга', thanks: 'с благодарностью',
       copy: '© {y} Li Yihong · все права защищены',
       rights: 'Все фотографии и тексты на этом сайте © Li Yihong. Пожалуйста, спросите разрешения, прежде чем использовать их.',
-      sat: 'открытки<span class="oh-sat-more"> издалека</span>',
-      another: 'ещё одну →', see_all: 'все открытки →',
-      in_print: 'в печати', in_print_caps: 'В ПЕЧАТИ', ask_copy: 'хочу экземпляр →',
+      sat: 'заметки<span class="oh-sat-more"> в пути</span>',
+      another: 'ещё одну →', see_all: 'все заметки →',
+      in_print: 'на бумаге', in_print_caps: 'НА БУМАГЕ', ask_copy: 'хочу экземпляр →',
       online_edition: 'онлайн-издание', see_project: 'к проекту →', more: 'ещё →',
       index: 'оглавление', edition_link: '<i>онлайн-издание</i> · листать страницы →', from: 'из <i>{t}</i>',
       touch_cover: 'коснитесь обложки, чтобы открыть', close: 'закрыть',
       prev: '<span aria-hidden="true">‹</span> Назад', next: 'Дальше <span aria-hidden="true">›</span>', close_book: 'закрыть книгу',
-      pc_intro: '<i>открытки издалека</i> — отдельные снимки оттуда, где мне довелось оказаться.',
-      postcards: 'открытки', by_place: 'по местам', by_time: 'по времени', all_of_them: 'все ({n})', nothing_yet: 'пока ничего',
+      pc_intro: '<i>заметки в пути</i> — отдельные снимки оттуда, где мне довелось оказаться.',
+      postcards: 'заметки в пути', by_place: 'по местам', by_time: 'по времени', all_of_them: 'все ({n})', nothing_yet: 'пока ничего',
       statement: 'Текст', prev_arrow: '← Назад', next_arrow: 'Дальше →', contact_colon: 'Связь:',
       gb_title: 'Оставьте пару слов', gb_intro: 'Всё, что вы напишете, медленно дрейфует здесь вместе с остальными. Я читаю каждое.',
       gb_name: 'ваше имя (можно не писать)', gb_place: 'где вы сейчас', gb_text: 'несколько слов…',
@@ -68,21 +68,26 @@
       gb_empty: 'Здесь пока пусто.', gb_many: 'Слишком много сообщений. Попробуйте через час.', gb_write: 'напишите хоть пару слов',
       Xiaohongshu: 'Xiaohongshu', Instagram: 'Instagram', Email: 'Почта',
       Asia: 'Азия', Europe: 'Европа', Africa: 'Африка', Oceania: 'Океания', 'North America': 'Северная Америка',
-      'South America': 'Южная Америка', Antarctica: 'Антарктида', Elsewhere: 'Где-то ещё'
+      'South America': 'Южная Америка', Antarctica: 'Антарктида', Elsewhere: 'Где-то ещё',
+      shop_intro: 'Книги и открытки, которые я сделал своими руками. Их немного, и каждую я отправляю сам. Напишите мне — расскажу, что сейчас есть.',
+      books: 'книги', cards: 'открытки', other: 'другое', by_mail: 'написать письмо →', by_wechat: 'добавить в WeChat →',
+      wechat_id: 'WeChat ID', copy_id: 'скопировать', copied: 'скопировано ✓', scan: 'или отсканируйте код',
+      contact_intro: 'Пишите — я отвечаю сам.', phone: 'Телефон', night: 'ночь', day: 'день', lift: 'коснитесь, чтобы поднять лист',
+      hand_made: 'сделано вручную', price: 'цена', status: 'наличие'
     },
     zh: {
       about: '关于', contact: '联系', guestbook: '留言', thanks: '谢谢',
       copy: '© {y} 李奕宏 · 保留所有权利',
       rights: '本网站所有照片和文字版权归李奕宏所有，使用前请先征得我的同意。',
-      sat: '<span class="oh-sat-more">远方寄来的</span>明信片',
-      another: '再来一张 →', see_all: '全部明信片 →',
-      in_print: '纸本', in_print_caps: '纸本', ask_copy: '想要一本 →',
+      sat: '<span class="oh-sat-more">旅途</span>札记',
+      another: '再来一张 →', see_all: '全部札记 →',
+      in_print: '纸上之物', in_print_caps: '纸本', ask_copy: '想要一本 →',
       online_edition: '线上版', see_project: '看这个项目 →', more: '更多 →',
       index: '目录', edition_link: '<i>线上版</i> · 翻页阅读 →', from: '出自 <i>{t}</i>',
       touch_cover: '轻触封面翻开', close: '合上',
       prev: '<span aria-hidden="true">‹</span> 上一页', next: '下一页 <span aria-hidden="true">›</span>', close_book: '合上这本书',
-      pc_intro: '<i>远方寄来的明信片</i>——走到哪里，就在哪里拍下的单张。',
-      postcards: '明信片', by_place: '按地点', by_time: '按时间', all_of_them: '全部（{n}）', nothing_yet: '还没有',
+      pc_intro: '<i>旅途札记</i>——走到哪里，就在哪里拍下的单张。',
+      postcards: '旅途札记', by_place: '按地点', by_time: '按时间', all_of_them: '全部（{n}）', nothing_yet: '还没有',
       statement: '阐述', prev_arrow: '← 上一页', next_arrow: '下一页 →', contact_colon: '联系：',
       gb_title: '留一句话', gb_intro: '你写下的话，会和其他人的一起慢慢漂在这里。每一条我都会读。',
       gb_name: '你的名字（也可以不写）', gb_place: '你在哪里', gb_text: '写几句……',
@@ -91,18 +96,27 @@
       gb_empty: '这里还没有留言。', gb_many: '留言太频繁了，请一小时后再试。', gb_write: '请写点什么',
       Xiaohongshu: '小红书', Instagram: 'Instagram', Email: '邮箱',
       Asia: '亚洲', Europe: '欧洲', Africa: '非洲', Oceania: '大洋洲', 'North America': '北美洲',
-      'South America': '南美洲', Antarctica: '南极洲', Elsewhere: '别处'
+      'South America': '南美洲', Antarctica: '南极洲', Elsewhere: '别处',
+      shop_intro: '我亲手做的书和明信片，数量不多，每一份都由我自己寄出。想要的话给我写信或加微信，我告诉你现在还有什么。',
+      books: '书', cards: '明信片', other: '其他', by_mail: '发邮件问我 →', by_wechat: '加我微信 →',
+      wechat_id: '微信号', copy_id: '复制', copied: '已复制 ✓', scan: '或扫码添加',
+      contact_intro: '写给我，我会亲自回复。', phone: '电话', night: '夜', day: '昼', lift: '轻触掀开这一页',
+      hand_made: '手工制作', price: '价格', status: '现状'
     }
   };
   var EN = {
     about: 'About', contact: 'Contact', guestbook: 'Guestbook', thanks: 'with thanks to',
     copy: '© {y} Li Yihong · all rights reserved',
     rights: 'All photographs and texts on this site are © Li Yihong. Please ask before using them.', another: 'another one →', see_all: 'see them all →',
-    in_print: 'in print', in_print_caps: 'IN PRINT', ask_copy: 'ask for a copy →', online_edition: 'online edition',
+    in_print: 'printed matter', in_print_caps: 'ON PAPER', ask_copy: 'ask for a copy →', online_edition: 'online edition',
     see_project: 'see the project →', more: 'more →', index: 'index', from: 'from <i>{t}</i>', close_book: 'close the book',
-    postcards: 'postcards', all_of_them: 'all of them ({n})', nothing_yet: 'nothing yet',
+    postcards: 'notes from the road', all_of_them: 'all of them ({n})', nothing_yet: 'nothing yet',
     gb_thanks: 'Thank you — it will appear here once I have read it.', gb_error: 'Something went wrong. Please try again later.',
-    gb_empty: 'No words here yet.', gb_many: 'Too many messages — please try again in an hour.', gb_write: 'please write a few words'
+    gb_empty: 'No words here yet.', gb_many: 'Too many messages — please try again in an hour.', gb_write: 'please write a few words',
+    shop_intro: 'Books and postcards I made by hand. There are only a few, and I post each one myself. Write to me and I will tell you what is still here.',
+    books: 'books', cards: 'postcards', other: 'other things', by_mail: 'write to me →', by_wechat: 'add me on WeChat →',
+    wechat_id: 'WeChat ID', copy_id: 'copy', copied: 'copied ✓', scan: 'or scan the code', Email: 'Email', WeChat: 'WeChat',
+    contact_intro: 'Write to me — I answer myself.', touch_cover: 'touch the cover to open', lift: 'touch to lift the page'
   };
   // t('key', {n: 3}) → the word in the current language (English if there is no translation)
   function t(key, vars) {
@@ -172,6 +186,109 @@
     });
   })();
 
+  /* ---------------- NIGHT · the whole site turns black, with stars ----------------
+     Turned on and off by clicking the picture in the middle of the home page; remembered in this browser,
+     so every other page (projects, the book, statements, About…) follows. */
+  var night = document.documentElement.classList.contains('night');
+  var starsRun = null;
+  function stars() {
+    if (document.getElementById('night-sky')) return;
+    var c = document.createElement('canvas'), x = c.getContext('2d');
+    c.id = 'night-sky'; c.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(c, document.body.firstChild);
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, list = [], W = 0, H = 0, D = 1;
+    function seed() {
+      D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      c.width = W * D; c.height = H * D; x.setTransform(D, 0, 0, D, 0, 0);
+      var n = Math.round(W * H / 2400), q = 7;
+      function rnd() { q = (q * 16807) % 2147483647; return q / 2147483647; }
+      list = [];
+      for (var i = 0; i < n; i++) {
+        var a = Math.pow(rnd(), 1.7);
+        list.push({ x: rnd() * W, y: rnd() * H, r: rnd() * 1.05 + 0.25, a: 0.14 + 0.86 * a, big: a > 0.88 && rnd() < 0.55,
+          sp: 0.4 + rnd() * 1.6, ph: rnd() * 6.283, tw: rnd() < 0.45 });
+      }
+    }
+    function draw(t) {
+      x.clearRect(0, 0, W, H);
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i], k = s.tw ? 0.55 + 0.45 * Math.sin(t / 1000 * s.sp + s.ph) : 1, al = s.a * k;
+        x.fillStyle = 'rgba(255,248,250,' + al.toFixed(3) + ')';
+        x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.283); x.fill();
+        if (s.big) {
+          var L = s.r * (5 + 3 * k);
+          x.strokeStyle = 'rgba(255,248,250,' + (al * 0.7).toFixed(3) + ')'; x.lineWidth = 0.6;
+          x.beginPath(); x.moveTo(s.x - L, s.y); x.lineTo(s.x + L, s.y); x.moveTo(s.x, s.y - L); x.lineTo(s.x, s.y + L); x.stroke();
+        }
+      }
+    }
+    function loop(t) { if (!night) { starsRun = null; return; } draw(t); starsRun = requestAnimationFrame(loop); }
+    seed();
+    window.addEventListener('resize', function () { seed(); draw(performance.now()); });
+    starsRun = 0;
+    c._go = function () { if (still) draw(0); else if (!starsRun) starsRun = requestAnimationFrame(loop); };
+    c._go();
+  }
+  function setNight(on) {
+    night = !!on;
+    document.documentElement.classList.toggle('night', night);
+    try { localStorage.setItem('cosmo-night', night ? '1' : '0'); } catch (e) {}
+    if (night) { stars(); var c = document.getElementById('night-sky'); if (c) c._go(); }
+    if (window.__projInk) window.__projInk();
+  }
+  if (night) stars();
+  // the same colour, only lighter, so it reads on black (used for each project's own colour)
+  function lighter(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || ''); if (!m) return hex;
+    var r = parseInt(m[1], 16) / 255, g = parseInt(m[2], 16) / 255, b = parseInt(m[3], 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, sat = 0, d = mx - mn;
+    if (d) {
+      sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6;
+    }
+    l = Math.max(l, 0.62);
+    function f(n) { var k = (n + h * 12) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }
+    return '#' + f(0) + f(8) + f(4);
+  }
+
+  /* the small contact card: email, WeChat, Instagram, Xiaohongshu — opened from "Contact" and from the shop */
+  function contactCard(site, only) {
+    var box = document.getElementById('ct-pop');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'pc-light ct-light'; box.id = 'ct-pop'; box.hidden = true;
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('contact'));
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        if (e.target === box || e.target.closest('.pc-x')) { box.hidden = true; document.documentElement.classList.remove('lock'); }
+        var cp = e.target.closest('[data-copy]');
+        if (cp) {
+          var v = cp.getAttribute('data-copy');
+          (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).catch(function () {
+            var ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (er) {} ta.remove();
+          });
+          cp.textContent = t('copied');
+        }
+      });
+      document.addEventListener('keydown', function (e) { if (!box.hidden && e.key === 'Escape') { box.hidden = true; document.documentElement.classList.remove('lock'); } });
+    }
+    var rows = [];
+    if (site.email && only !== 'wechat') rows.push('<div class="ct-row"><span class="ct-k">' + t('Email') + '</span><a href="mailto:' + esc(site.email) + '">' + esc(site.email) + '</a></div>');
+    if (site.wechat) rows.push('<div class="ct-row"><span class="ct-k">' + t('WeChat') + '</span><span>' + esc(site.wechat) +
+      ' <button type="button" class="ct-copy" data-copy="' + esc(site.wechat) + '">' + t('copy_id') + '</button></span></div>' +
+      (site.wechat_qr ? '<figure class="ct-qr"><img src="' + esc(site.wechat_qr) + '" alt="WeChat QR"><figcaption>' + t('scan') + '</figcaption></figure>' : ''));
+    if (only !== 'wechat') {
+      if (site.instagram) rows.push('<div class="ct-row"><span class="ct-k">Instagram</span><a href="' + esc(site.instagram) + '" target="_blank" rel="noopener">@' +
+        esc((site.instagram.match(/instagram\.com\/([^/?#]+)/) || [0, 'instagram'])[1]) + '</a></div>');
+      if (site.xiaohongshu) rows.push('<div class="ct-row"><span class="ct-k">' + t('Xiaohongshu') + '</span><a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">' + esc(site.name || 'Cosmo') + ' →</a></div>');
+    }
+    box.innerHTML = '<button type="button" class="pc-x" aria-label="Close">×</button><div class="ct-card">' +
+      (only === 'wechat' ? '' : '<p class="ct-intro">' + t('contact_intro') + '</p>') + rows.join('') + '</div>';
+    box.hidden = false; document.documentElement.classList.add('lock');
+    box.querySelector('.pc-x').focus({ preventScroll: true });
+  }
+
   var ICON_BOOK = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M8 7h7"/></svg>';
   var ICON_CAMERA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 
@@ -206,7 +323,7 @@
   function renderHome(site, data) {
     if (site.name) $('#oh-cosmo').textContent = site.name;
     if (site.pinyin) $('#oh-pinyin').textContent = site.pinyin;
-    $('#contact').href = 'mailto:' + (site.email || '');
+    $('#contact').addEventListener('click', function (e) { e.preventDefault(); contactCard(site); });
     var tag = site.tagline == null ? 'everything here is slowly falling around the same small picture' : tr(site, 'tagline');
     $('#tagline').textContent = tag;
     // a small line of thanks under it — shown only once a name is filled in under Settings in /admin
@@ -218,7 +335,18 @@
 
     // one small picture in the centre: the first one in Settings
     var em = (site.emblems || []).filter(function (e) { return e && e.image; })[0];
-    if (em) $('#emblem img').src = em.image; else $('#emblem').hidden = true;
+    if (em) $('#em-day').src = em.image;
+    $('#em-night').src = site.night_emblem || '/assets/night-planet.svg';
+    // click the picture: it turns over like a card, and the whole site goes to night (and back)
+    var emBtn = $('#emblem');
+    emBtn.classList.toggle('turned', night);
+    emBtn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    emBtn.addEventListener('click', function () {
+      setNight(!night);
+      emBtn.classList.toggle('turned', night);
+      emBtn.setAttribute('aria-pressed', night ? 'true' : 'false');
+      emBtn.classList.remove('pop'); void emBtn.offsetWidth; emBtn.classList.add('pop');
+    });
 
     // every project gets an orbit of its own (add a project → one more ring)
     var bodies = [], projects = data.projects || [];
@@ -228,7 +356,7 @@
         ring: i, phase: (i * 0.382) % 1 });
     });
     // inner orbits turn faster
-    function period(r) { return 90 + 40 * r; }
+    function period(r) { return 64 + 27 * r; }
     function dir(r) { return 1; }
 
     $('#bodies').innerHTML = bodies.map(function (b) {
@@ -238,20 +366,22 @@
       return '<li class="oh-arm">' + body + '</li>';
     }).join('');
     // the rings are drawn as lines in one SVG, recomputed as the system turns and tilts
+    // two layers: the half of each ring behind the picture, and the half in front of it
     var ringBox = $('#rings'), NS = 'http://www.w3.org/2000/svg';
-    var svg = document.createElementNS(NS, 'svg');
+    var svg = document.createElementNS(NS, 'svg'), svgF = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'oh-ring-svg'); svg.setAttribute('aria-hidden', 'true');
-    ringBox.appendChild(svg);
-    var ringEls = [];
+    svgF.setAttribute('class', 'oh-ring-svg oh-ring-front'); svgF.setAttribute('aria-hidden', 'true');
+    ringBox.appendChild(svg); $('#space').appendChild(svgF);
+    var ringEls = [], ringFront = [];
     for (var r = 0; r < ringCount; r++) {
-      var path = document.createElementNS(NS, 'path');
-      path.setAttribute('class', 'oh-ring-path');
-      svg.appendChild(path); ringEls.push(path);
+      var path = document.createElementNS(NS, 'path'), pf = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'oh-ring-path'); pf.setAttribute('class', 'oh-ring-path');
+      svg.appendChild(path); ringEls.push(path); svgF.appendChild(pf); ringFront.push(pf);
     }
 
     var space = $('#space'), stage = $('#stage'), emblem = $('#emblem');
     var arms = Array.prototype.slice.call(document.querySelectorAll('.oh-arm'));
-    bodies.forEach(function (b, i) { b.el = arms[i].firstChild; b.t = 0; b.held = false; b.op = 1; });
+    bodies.forEach(function (b, i) { b.el = arms[i].firstChild; b.t = 0; b.held = false; b.op = 1; b.k = 1; b.box = null; });
     var phone = window.matchMedia('(max-width: 700px)');
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -287,22 +417,21 @@
       var rMin, rMax, maxInc;
       if (phone.matches) {
         // phone: the tidy upright ellipses, one inside the other, never crossing
-        var lab = 60, rxMin = emHalf + lab + 12, rxMax = Math.max(rxMin, W / 2 - lab - 4), nn = Math.max(1, ringCount - 1);
+        var lab = 60, rxMin = emHalf + 22, rxMax = Math.max(rxMin, W / 2 - lab - 4), nn = Math.max(1, ringCount - 1);
         rings = [];
         for (var pi = 0; pi < ringCount; pi++) {
           var kk = ringCount > 1 ? pi / nn : 1;
           rings.push({ a: rxMin + (rxMax - rxMin) * kk, b: H * (0.17 + 0.28 * kk) });
         }
-        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svgF.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         bodies.forEach(function (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
         sat.rx = Math.max(120, W / 2 - 52); sat.ry = Math.max(150, H / 2 - 16);
         satRing.style.width = 2 * sat.rx + 'px'; satRing.style.height = 2 * sat.ry + 'px';
         return;
       } else {
-        // the innermost ring stays far enough out that, however the view tilts, no ring line
-        // and no name crosses the picture in the middle
-        maxInc = 0.08;   // each ring leans a little its own way, so the rings cross
-        rMin = Math.max(emHalf + 130, (emHalf + 40) / (Math.cos(0.95 + maxInc) * 0.86));
+        // the inner rings come close: names pass behind the picture and in front of it
+        maxInc = 0.2;    // each ring leans a little its own way, so the rings cross
+        rMin = emHalf + 38;
         rMax = Math.min((H / 2 - 44) / (Math.cos(0.7) * 1.16), (W / 2 - 125) / 1.16, 520);
       }
       rMax = Math.max(rMax, rMin + 14 * (ringCount - 1));
@@ -317,7 +446,7 @@
         var h2 = Math.sin((j + 1) * 78.233 + 1.7) * 12543.17; h2 -= Math.floor(h2);
         rings.push({ r: ringCount > 1 ? rMin + (rMax - rMin) * gaps[j] / total : rMin, inc: (h2 - 0.5) * 2 * maxInc, node: h2 * 6.283 });
       }
-      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svgF.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       bodies.forEach(function (b) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; });
       // the satellite's orbit: a wide, tilted ellipse round everything, reaching towards the edges of the window
       sat.rx = phone.matches ? Math.max(120, W / 2 - 52) : Math.max(300, W / 2 - 150);
@@ -335,12 +464,14 @@
       var cx = W / 2, cy = H / 2;
       if (phone.matches) { placePhone(cx, cy); return; }
       rings.forEach(function (g, i) {
-        var d = '';
+        var d = '', df = '', was = null;
         for (var q = 0; q <= 120; q++) {
-          var p = proj(g.r, q / 120 * 2 * Math.PI, g.inc, g.node);
-          d += (q ? 'L' : 'M') + (cx + p.x).toFixed(1) + ' ' + (cy + p.y).toFixed(1);
+          var p = proj(g.r, q / 120 * 2 * Math.PI, g.inc, g.node), front = p.z <= 0;
+          var pt = (cx + p.x).toFixed(1) + ' ' + (cy + p.y).toFixed(1);
+          if (front) df += (was === true ? 'L' : 'M') + pt; else d += (was === false ? 'L' : 'M') + pt;
+          was = front;
         }
-        ringEls[i].setAttribute('d', d);
+        ringEls[i].setAttribute('d', d); ringFront[i].setAttribute('d', df);
       });
       bodies.forEach(function (b) {
         var g = rings[b.ring]; if (!g) return;
@@ -348,15 +479,17 @@
         var p = proj(g.r, ang, g.inc, g.node);
         var depth = Math.max(-1, Math.min(1, p.z / g.r));   // -1 in front … +1 behind
         var sc = p.s * (phone.matches ? 1 : 1);
-        // a name that would sit over the picture fades almost away
+        // names behind the picture slip under it; names in front pass over it
         var hw = b.w * sc / 2, hh = b.h * sc / 2, pad = 6;
         var over = Math.abs(p.x) < emHalf + hw + pad && Math.abs(p.y) < emHalf + hh + pad;
-        var goal = over ? 0.08 : 0.4 + 0.6 * (1 - (depth + 1) / 2);
+        var lo = night ? 0.58 : 0.4, goal = lo + (1 - lo) * (1 - (depth + 1) / 2);
         b.op += (goal - b.op) * 0.15;
         b.el.style.transform = 'translate(-50%, -50%) translate(' + p.x.toFixed(1) + 'px, ' + p.y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
         b.el.style.opacity = (b.held ? 1 : b.op).toFixed(2);
         b.el.style.zIndex = p.z > 0 ? 1 : 4;
-        b.el.style.pointerEvents = over ? 'none' : '';
+        b.el.classList.toggle('over', over && p.z <= 0);
+        b.el.style.pointerEvents = over && p.z > 0 ? 'none' : '';
+        b.box = { x: p.x, y: p.y, w: hw + 4, h: hh + 2 };
       });
     }
 
@@ -364,21 +497,24 @@
     // (smaller, paler, behind the picture), names near the bottom come closer
     function placePhone(cx, cy) {
       rings.forEach(function (g, i) {
-        ringEls[i].setAttribute('d', 'M' + (cx - g.a).toFixed(1) + ' ' + cy.toFixed(1) + 'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 1 0 ' + (2 * g.a).toFixed(1) + ' 0' +
-          'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 1 0 ' + (-2 * g.a).toFixed(1) + ' 0');
+        // top half behind the picture, bottom half in front
+        ringFront[i].setAttribute('d', 'M' + (cx - g.a).toFixed(1) + ' ' + cy.toFixed(1) + 'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 0 0 ' + (2 * g.a).toFixed(1) + ' 0');
+        ringEls[i].setAttribute('d', 'M' + (cx - g.a).toFixed(1) + ' ' + cy.toFixed(1) + 'a' + g.a.toFixed(1) + ' ' + g.b.toFixed(1) + ' 0 0 1 ' + (2 * g.a).toFixed(1) + ' 0');
       });
       bodies.forEach(function (b) {
         var g = rings[b.ring]; if (!g) return;
         var ang = 2 * Math.PI * (b.phase + b.t / period(b.ring)), sn = Math.sin(ang);
         var x = Math.cos(ang) * g.a, y = sn * g.b, sc = 1 + 0.1 * sn;
-        // a name that would sit over the picture fades almost away, as on the computer
+        // names pass behind the picture at the top of their ring and in front of it at the bottom
         var over = Math.abs(x) < emHalf + b.w * sc / 2 + 4 && Math.abs(y) < emHalf + b.h * sc / 2 + 4;
-        var goal = over ? 0.08 : 0.5 + 0.5 * (sn + 1) / 2;
+        var lo = night ? 0.62 : 0.5, goal = lo + (1 - lo) * (sn + 1) / 2;
         b.op += (goal - b.op) * 0.15;
         b.el.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
         b.el.style.opacity = (b.held ? 1 : b.op).toFixed(2);
         b.el.style.zIndex = sn < 0 ? 1 : 4;
-        b.el.style.pointerEvents = over ? 'none' : '';
+        b.el.classList.toggle('over', over && sn >= 0);
+        b.el.style.pointerEvents = over && sn < 0 ? 'none' : '';
+        b.box = { x: x, y: y, w: b.w * sc / 2 + 4, h: b.h * sc / 2 + 2 };
       });
     }
 
@@ -395,8 +531,18 @@
     function tick(now) {
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving
-      bodies.forEach(function (b) { if (!b.held) b.t += dt; });
+      // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving.
+      // When two names run into each other, the one on the outer ring eases off for a moment,
+      // so the inner one slips past instead of the two travelling stuck together.
+      bodies.forEach(function (b) {
+        var goal = 1;
+        bodies.forEach(function (o) {
+          if (o === b || !o.box || !b.box || o.ring >= b.ring) return;
+          if (Math.abs(o.box.x - b.box.x) < o.box.w + b.box.w && Math.abs(o.box.y - b.box.y) < o.box.h + b.box.h) goal = 0.25;
+        });
+        b.k += (goal - b.k) * 0.06;
+        if (!b.held) b.t += dt * b.k;
+      });
       if (!sat.held) sat.t += dt;
       view.tilt += (view.goal - view.tilt) * 0.04;
       view.yaw += (view.yawGoal - view.yaw) * 0.04;
@@ -458,43 +604,8 @@
       document.addEventListener('keydown', function (e) { if (!pop.hidden && e.key === 'Escape') close(); });
     }).catch(function () {});
 
-    // the printed books: a small black slab floats at the bottom of the page (like 2001's monolith);
-    // click it and the books come up over the page
-    var books = (site.books || []).filter(function (b) { return b && (b.title || b.cover); });
-    if (books.length) {
-      var pr = $('#print'), prPop = $('#pr-pop'), projs = data.projects || [];
-      pr.hidden = false;
-      $('#pr-list').innerHTML = books.map(function (b, k) {
-        var pics = [b.cover].concat(b.photos || []).filter(Boolean);
-        var pj = b.project ? findProject(data, b.project) : null;
-        var links = '';
-        if (site.email) links += '<a href="mailto:' + esc(site.email) + '?subject=' + encodeURIComponent(b.title || 'Book') + '">' + t('ask_copy') + '</a>';
-        if (pj && pj.edition) links += '<a href="/book.html?p=' + encodeURIComponent(pj.slug) + '"><i>' + t('online_edition') + '</i> →</a>';
-        else if (pj) links += '<a href="/project.html?p=' + encodeURIComponent(pj.slug) + '">' + t('see_project') + '</a>';
-        if (b.link) links += '<a href="' + esc(b.link) + '" target="_blank" rel="noopener">' + esc(tr(b, 'link_label') || t('more')) + '</a>';
-        return '<article class="pr-book">' +
-          '<div class="pr-pics">' + (pics.length ? '<img class="pr-main" src="' + esc(pics[0]) + '" alt="' + esc(b.title || '') + '">' : '') +
-            (pics.length > 1 ? '<div class="pr-thumbs">' + pics.map(function (src, i) {
-              return '<button type="button" data-src="' + esc(src) + '"' + (i ? '' : ' aria-current="true"') + ' aria-label="Picture ' + (i + 1) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>';
-            }).join('') + '</div>' : '') + '</div>' +
-          '<div class="pr-text"><span class="pr-k">' + t('in_print_caps') + (books.length > 1 ? ' · ' + (k + 1) + '/' + books.length : '') + '</span>' +
-            '<h2>' + esc(b.title || '') + '</h2>' + (b.note ? '<i class="pr-note">' + esc(tr(b, 'note')) + '</i>' : '') +
-            (b.specs ? '<div class="pr-specs">' + paras(tr(b, 'specs')) + '</div>' : '') +
-            (links ? '<div class="pc-acts pr-acts">' + links + '</div>' : '') + '</div></article>';
-      }).join('');
-      $('#pr-list').addEventListener('click', function (e) {
-        var t = e.target.closest('.pr-thumbs button'); if (!t) return;
-        var book = t.closest('.pr-book');
-        book.querySelector('.pr-main').src = t.getAttribute('data-src');
-        Array.prototype.forEach.call(book.querySelectorAll('.pr-thumbs button'), function (x) { x.removeAttribute('aria-current'); });
-        t.setAttribute('aria-current', 'true');
-      });
-      var prClose = function () { prPop.hidden = true; document.documentElement.classList.remove('lock'); pr.focus({ preventScroll: true }); };
-      pr.addEventListener('click', function () { prPop.hidden = false; prPop.scrollTop = 0; document.documentElement.classList.add('lock'); $('#pr-pop-x').focus({ preventScroll: true }); });
-      $('#pr-pop-x').addEventListener('click', prClose);
-      prPop.addEventListener('click', function (e) { if (e.target === prPop || e.target.id === 'pr-list') prClose(); });
-      document.addEventListener('keydown', function (e) { if (!prPop.hidden && e.key === 'Escape') prClose(); });
-    }
+    // the books and postcards I make by hand live on their own page now: /shop.html
+    var pr = $('#print'); if (pr) pr.hidden = false;
 
     var social = '';
     if (site.xiaohongshu) social += '<a href="' + esc(site.xiaohongshu) + '" target="_blank" rel="noopener">' + t('Xiaohongshu') + '</a>';
@@ -512,7 +623,10 @@
 
   // each project can have its own text colour (set in /admin); the name top-left never changes
   function projectInk(p) {
-    if (p && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(p.ink || '')) document.body.style.setProperty('--p-ink', p.ink);
+    if (p && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(p.ink || '')) {
+      window.__projInk = function () { document.body.style.setProperty('--p-ink', night ? lighter(p.ink) : p.ink); };
+      window.__projInk();
+    }
   }
 
   function renderProject(site, data) {
@@ -599,9 +713,11 @@
     projectInk(p);
     var slug = encodeURIComponent(p.slug), back = '/project.html?p=' + slug;
     document.title = p.title + ' — online edition — ' + (site.name || 'Cosmo');
-    var imgs = projectImages(p), st = p.statement || {};
+    // the book has its own pictures when /admin has some under "online book"; otherwise the project's
+    var bookList = (p.book_images || []).filter(function (x) { return x && (x.image || x.text); });
+    var imgs = bookList.length ? bookList.map(function (x) { return typeof x === 'string' ? { image: x } : x; }) : projectImages(p), st = p.statement || {};
     var first = imgs.filter(function (x) { return x.image; })[0];
-    var coverSrc = p.cover || (first && first.image) || '';
+    var coverSrc = p.book_cover || p.cover || (first && first.image) || '';
 
     // the pages: title page, the statement, then every image with its words, then the colophon
     var pages = [];
@@ -616,8 +732,7 @@
 
     // closed book
     if (coverSrc) $('#cover-img').src = coverSrc; else $('#cover').classList.add('no-img');
-    $('#cover-title').textContent = p.title;
-    $('#cover-by').textContent = [site.name || 'Cosmo', p.year].filter(Boolean).join('   ');
+    $('#cover-img').alt = p.title;
     $('#under-text').textContent = p.title;
     $('#leave').href = back;
     $('#back').href = back;
@@ -655,7 +770,17 @@
       cur = i; paint(pageEl, cur); status();
       history.replaceState(null, '', '#' + (cur + 1));
     }
+    // first touch: the sheet of vellum over the cover lifts and turns away; second touch: the cover opens
+    var lifted = false, opening = false;
     $('#volume').addEventListener('click', function () {
+      if (opening) return;
+      if (!lifted) {
+        lifted = true;
+        $('#closed').classList.add('lifted');
+        $('#hint').textContent = t('touch_cover');
+        return;
+      }
+      opening = true;
       if (still) { openBook(0); return; }
       $('#closed').classList.add('opening');
       setTimeout(function () { openBook(0); }, 1300);
@@ -744,21 +869,32 @@
       if (!country && !year && !all) {
         // the ways in
         $('#crumb').innerHTML = here + '<i>' + t('postcards') + '</i>';
-        var regions = {}, years = {};
+        var regions = {}, years = {}, picsOf = {}, picsIn = {};
         cards.forEach(function (c) {
           var r = c.region || 'Elsewhere', n = c.country || 'Elsewhere', y = cardYear(c);
           regions[r] = regions[r] || {};
           regions[r][n] = (regions[r][n] || 0) + 1;
           years[y] = (years[y] || 0) + 1;
+          (picsOf[n] = picsOf[n] || []).push(c.image);
+          (picsIn[y] = picsIn[y] || []).push(c.image);
         });
+        // a little strip of the pictures themselves under each place and each year
+        function strip(href, pics) {
+          var max = 6, more = pics.length - max;
+          return '<a class="pc-strip" href="' + href + '" tabindex="-1" aria-hidden="true">' + pics.slice(0, max).map(function (src) {
+            return '<img src="' + esc(src) + '" alt="" loading="lazy">';
+          }).join('') + (more > 0 ? '<span class="pc-more">+' + more + '</span>' : '') + '</a>';
+        }
         $('#by-place').innerHTML = Object.keys(regions).sort().map(function (r) {
           var list = Object.keys(regions[r]).sort().map(function (n) {
-            return '<li><a href="?country=' + encodeURIComponent(n) + '">' + esc(n) + '</a> <span class="pc-n">' + regions[r][n] + '</span></li>';
+            var href = '?country=' + encodeURIComponent(n);
+            return '<li><a href="' + href + '">' + esc(n) + '</a> <span class="pc-n">' + regions[r][n] + '</span>' + strip(href, picsOf[n]) + '</li>';
           }).join('');
           return '<h3 class="pc-region">' + esc(t(r)) + '</h3><ul class="pc-list">' + list + '</ul>';
         }).join('') || '<p class="pc-empty">' + t('nothing_yet') + '</p>';
         $('#by-time').innerHTML = Object.keys(years).sort().reverse().map(function (y) {
-          return '<li><a href="?year=' + encodeURIComponent(y) + '">' + esc(y) + '</a> <span class="pc-n">' + years[y] + '</span></li>';
+          var href = '?year=' + encodeURIComponent(y);
+          return '<li><a href="' + href + '">' + esc(y) + '</a> <span class="pc-n">' + years[y] + '</span>' + strip(href, picsIn[y]) + '</li>';
         }).join('');
         $('#all-link').textContent = t('all_of_them', { n: cards.length });
         $('#index').hidden = false;
@@ -772,7 +908,7 @@
         if (year) return cardYear(c) === year;
         return true;
       });
-      document.title = title + ' — Postcards — Cosmo';
+      document.title = title + ' — ' + t('postcards') + ' — Cosmo';
       $('#crumb').innerHTML = here + '<a href="/postcards.html">' + t('postcards') + '</a> · <i>' + esc(title === 'all' ? t('all_of_them', { n: '' }).replace(/\s*[（(]\s*[)）]/, '') : title) + '</i> <span class="pc-n">' + list.length + '</span>';
       $('#grid').innerHTML = list.map(function (c, i) {
         return '<button type="button" class="pc-cell" data-i="' + i + '" aria-label="' + esc(cardCaption(c)) + '">' +
@@ -798,6 +934,49 @@
         if (e.key === 'ArrowRight') show(cur + 1);
         if (e.key === 'ArrowLeft') show(cur - 1);
       });
+    });
+  }
+
+  /* ---------------- SHOP · printed matter: books and postcards, asked for by email or WeChat ---------------- */
+  function renderShop(site, data) {
+    $('#name').innerHTML = nameBlock(site);
+    $('#crumb').innerHTML = '<a href="/">' + t('index') + '</a> · <i>' + t('in_print') + '</i>';
+    document.title = t('in_print') + ' — ' + (site.name || 'Cosmo');
+    $('#shop-intro').textContent = tr(site, 'shop_intro') || t('shop_intro');
+    var items = (site.books || []).filter(function (b) { return b && (b.title || b.cover); });
+    var kinds = [['book', t('books')], ['postcards', t('cards')], ['other', t('other')]];
+    var html = kinds.map(function (k) {
+      var list = items.filter(function (b) { return (b.kind || 'book') === k[0]; });
+      if (!list.length) return '';
+      return '<section class="sh-sec"><h2 class="pc-h">' + k[1] + '</h2>' + list.map(function (b) {
+        var pics = [b.cover].concat(b.photos || []).filter(Boolean);
+        var pj = b.project ? findProject(data, b.project) : null;
+        var links = '';
+        if (site.email) links += '<a href="mailto:' + esc(site.email) + '?subject=' + encodeURIComponent(b.title || 'Cosmo') + '">' + t('by_mail') + '</a>';
+        if (site.wechat) links += '<button type="button" data-wechat>' + t('by_wechat') + '</button>';
+        if (pj && pj.edition) links += '<a href="/book.html?p=' + encodeURIComponent(pj.slug) + '"><i>' + t('online_edition') + '</i> →</a>';
+        else if (pj) links += '<a href="/project.html?p=' + encodeURIComponent(pj.slug) + '">' + t('see_project') + '</a>';
+        if (b.link) links += '<a href="' + esc(b.link) + '" target="_blank" rel="noopener">' + esc(tr(b, 'link_label') || t('more')) + '</a>';
+        var facts = [tr(b, 'price'), tr(b, 'status')].filter(Boolean).map(esc).join(' · ');
+        return '<article class="pr-book sh-item">' +
+          '<div class="pr-pics">' + (pics.length ? '<img class="pr-main" src="' + esc(pics[0]) + '" alt="' + esc(b.title || '') + '">' : '') +
+            (pics.length > 1 ? '<div class="pr-thumbs">' + pics.map(function (src, i) {
+              return '<button type="button" data-src="' + esc(src) + '"' + (i ? '' : ' aria-current="true"') + ' aria-label="Picture ' + (i + 1) + '"><img src="' + esc(src) + '" alt="" loading="lazy"></button>';
+            }).join('') + '</div>' : '') + '</div>' +
+          '<div class="pr-text"><h3>' + esc(b.title || '') + '</h3>' + (b.note ? '<i class="pr-note">' + esc(tr(b, 'note')) + '</i>' : '') +
+            (b.specs ? '<div class="pr-specs">' + paras(tr(b, 'specs')) + '</div>' : '') +
+            (facts ? '<p class="sh-facts">' + facts + '</p>' : '') +
+            (links ? '<div class="pc-acts pr-acts">' + links + '</div>' : '') + '</div></article>';
+      }).join('') + '</section>';
+    }).join('');
+    $('#shop').innerHTML = html || '<p class="pc-empty">' + t('nothing_yet') + '</p>';
+    $('#shop').addEventListener('click', function (e) {
+      if (e.target.closest('[data-wechat]')) { contactCard(site, 'wechat'); return; }
+      var b = e.target.closest('.pr-thumbs button'); if (!b) return;
+      var item = b.closest('.pr-book');
+      item.querySelector('.pr-main').src = b.getAttribute('data-src');
+      Array.prototype.forEach.call(item.querySelectorAll('.pr-thumbs button'), function (x) { x.removeAttribute('aria-current'); });
+      b.setAttribute('aria-current', 'true');
     });
   }
 
@@ -887,6 +1066,7 @@
     if (page === 'about') renderAbout(site);
     if (page === 'postcards') renderPostcards(site);
     if (page === 'guestbook') renderGuestbook(site);
+    if (page === 'shop') renderShop(site, data);
   }).catch(function (err) {
     console.error(err);
   });
