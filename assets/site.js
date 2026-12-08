@@ -246,7 +246,7 @@
       sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
       h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6;
     }
-    l = Math.max(l, 0.62);
+    l = Math.min(Math.max(l, 0.6), 0.66); sat = Math.max(sat, 0.92);   // brighter and more vivid on black
     function f(n) { var k = (n + h * 12) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }
     return '#' + f(0) + f(8) + f(4);
   }

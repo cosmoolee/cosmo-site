@@ -182,11 +182,40 @@
     opt = opt || {};
     function mark() { if (opt.onChange) opt.onChange(); changed(file); }
     var wrap = h('<div></div>'), grid = h('<div class="grid"></div>');
-    wrap.appendChild(grid);
+    var bar = h('<div class="selbar"><button type="button" class="btn ghost small" data-sel>批量选择</button>' +
+      '<span class="selon"><span class="count">已选 0 张</span><button type="button" class="link" data-all>全选</button>' +
+      '<button type="button" class="btn danger small" data-delsel>删除所选</button><button type="button" class="link" data-cancel>取消</button></span></div>');
+    wrap.appendChild(bar); wrap.appendChild(grid);
+    var selecting = false, chosen = {}, sortable;
+    function setSel(on) {
+      selecting = on; chosen = {}; wrap.classList.toggle('selecting', on);
+      if (sortable) sortable.option('disabled', on); draw();
+    }
+    function count() {
+      var n = Object.keys(chosen).length;
+      bar.querySelector('.count').textContent = '已选 ' + n + ' 张';
+      bar.querySelector('[data-delsel]').disabled = !n;
+    }
+    bar.addEventListener('click', function (e) {
+      if (e.target.closest('[data-sel]')) setSel(true);
+      if (e.target.closest('[data-cancel]')) setSel(false);
+      if (e.target.closest('[data-all]')) {
+        var all = Object.keys(chosen).length === list.length; chosen = {};
+        if (!all) list.forEach(function (x, i) { chosen[i] = 1; });
+        draw();
+      }
+      if (e.target.closest('[data-delsel]')) {
+        var idx = Object.keys(chosen).map(Number).sort(function (a, b) { return b - a; });
+        if (!idx.length || !confirm('删除选中的 ' + idx.length + ' 张？')) return;
+        idx.forEach(function (i) { var gone = list.splice(i, 1)[0]; if (opt.cover && gone && opt.cover() === gone.image) opt.setCover(''); });
+        mark(); setSel(false); toast('已删除 ' + idx.length + ' 张');
+      }
+    });
     function draw() {
       grid.innerHTML = '';
+      bar.hidden = !list.length && !selecting;
       list.forEach(function (im, i) {
-        var t = h('<div class="tile' + (im.image ? '' : ' text') + (opt.cover && opt.cover() && opt.cover() === im.image ? ' cover' : '') + '" data-i="' + i + '">' +
+        var t = h('<div class="tile' + (im.image ? '' : ' text') + (chosen[i] ? ' chosen' : '') + (opt.cover && opt.cover() && opt.cover() === im.image ? ' cover' : '') + '" data-i="' + i + '">' +
           (im.image ? '<img src="' + esc(im.image) + '" alt="" loading="lazy">' : '<span>' + esc((im.text || '').slice(0, 80)) + '</span>') +
           ((im.place || im.date) ? '<span class="cap">' + esc([im.place, im.date].filter(Boolean).join(' · ')) + '</span>' : '') +
           '<span class="n">' + (i + 1) + (im.text && im.image ? ' · 文' : '') + '</span>' +
@@ -194,6 +223,8 @@
           '<button type="button" data-a="edit" title="文字">✎</button><button type="button" data-a="del" title="删除">×</button></span></div>');
         grid.appendChild(t);
       });
+      count();
+      if (selecting) return;
       var add = h('<button type="button" class="tile add">＋ 添加图片<br><span class="muted" style="font-size:12px">可多选 · 也可直接拖进来</span></button>');
       add.addEventListener('click', function () { pick(true, upload); });
       grid.appendChild(add);
@@ -253,6 +284,12 @@
       });
     }
     grid.addEventListener('click', function (e) {
+      if (selecting) {
+        var ts = e.target.closest('.tile[data-i]'); if (!ts) return;
+        var k = +ts.getAttribute('data-i');
+        if (chosen[k]) delete chosen[k]; else chosen[k] = 1;
+        ts.classList.toggle('chosen', !!chosen[k]); count(); return;
+      }
       var b = e.target.closest('button[data-a]'); if (!b) { var t0 = e.target.closest('.tile[data-i]'); if (t0 && !e.target.closest('.tools')) edit(+t0.getAttribute('data-i')); return; }
       var i = +b.closest('.tile').getAttribute('data-i'), a = b.getAttribute('data-a');
       if (a === 'edit') edit(i);
@@ -264,7 +301,7 @@
       }
     });
     dropZone(wrap, upload);
-    Sortable.create(grid, { animation: 160, draggable: '.tile[data-i]', filter: '.tools, .add', preventOnFilter: false, delay: 180, delayOnTouchOnly: true,
+    sortable = Sortable.create(grid, { animation: 160, draggable: '.tile[data-i]', filter: '.tools, .add', preventOnFilter: false, delay: 180, delayOnTouchOnly: true,
       onEnd: function (ev) {
         if (ev.oldDraggableIndex === ev.newDraggableIndex) return;
         var m = list.splice(ev.oldDraggableIndex, 1)[0]; list.splice(ev.newDraggableIndex, 0, m);
@@ -354,14 +391,14 @@
   // 作品项目: cards; drag to change the order of the orbits on the home page
   function projectsPage(main) {
     var list = DATA.projects.projects;
-    main.appendChild(h('<div class="head"><div><h2>作品项目</h2><p class="sub">点卡片进入项目。拖动 ⠿ 可以调整顺序（首页里越靠前，轨道越靠里）。</p></div></div>'));
+    main.appendChild(h('<div class="head"><div><h2>作品项目</h2><p class="sub">点卡片进入项目；按住卡片拖动可以调整顺序（越靠前，首页轨道越靠里）。手机上长按一下再拖。</p></div></div>'));
     var cards = h('<div class="cards"></div>'); main.appendChild(cards);
     list.forEach(function (p, i) {
       var pic = p.cover || (p.images.filter(function (x) { return x.image; })[0] || {}).image;
-      var c = h('<a class="card" href="#/p/' + encodeURIComponent(p.slug) + '" data-i="' + i + '"><span class="grip" title="拖动排序">⠿</span>' +
+      var c = h('<div class="card" role="link" tabindex="0" data-slug="' + esc(p.slug) + '" data-i="' + i + '"><span class="grip" title="拖动排序">⠿</span>' +
         (p.edition ? '<span class="badge">在线书</span>' : '') +
         '<div class="pic">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy">' : '还没有图片') + '</div>' +
-        '<div class="t">' + esc(p.title || '（未命名）') + '</div><div class="m">' + p.images.length + ' 张' + (p.book_images.length ? ' · 书 ' + p.book_images.length + ' 张' : '') + (p.year ? ' · ' + esc(p.year) : '') + '</div></a>');
+        '<div class="t">' + esc(p.title || '（未命名）') + '</div><div class="m">' + p.images.length + ' 张' + (p.book_images.length ? ' · 书 ' + p.book_images.length + ' 张' : '') + (p.year ? ' · ' + esc(p.year) : '') + '</div></div>');
       cards.appendChild(c);
     });
     var add = h('<button type="button" class="card new"><div class="pic">＋ 新建项目</div></button>');
@@ -372,10 +409,22 @@
       changed('projects'); location.hash = '#/p/' + encodeURIComponent(slug);
     });
     cards.appendChild(add);
-    Sortable.create(cards, { animation: 160, handle: '.grip', draggable: '.card[data-i]', onEnd: function (ev) {
-      if (ev.oldDraggableIndex === ev.newDraggableIndex) return;
-      var m = list.splice(ev.oldDraggableIndex, 1)[0]; list.splice(ev.newDraggableIndex, 0, m); changed('projects'); route();
-    } });
+    // drag a card (anywhere on it) to move it; a plain click opens it
+    var dragged = 0;
+    function openCard(e) {
+      var c = e.target.closest('.card[data-slug]'); if (!c || Date.now() - dragged < 300) return;
+      location.hash = '#/p/' + encodeURIComponent(c.getAttribute('data-slug'));
+    }
+    cards.addEventListener('click', openCard);
+    cards.addEventListener('keydown', function (e) { if (e.key === 'Enter') openCard(e); });
+    Sortable.create(cards, { animation: 180, draggable: '.card[data-i]', forceFallback: true, fallbackTolerance: 6,
+      delay: 200, delayOnTouchOnly: true, ghostClass: 'sortable-ghost', chosenClass: 'sortable-chosen',
+      onEnd: function (ev) {
+        dragged = Date.now();
+        if (ev.oldDraggableIndex === ev.newDraggableIndex) return;
+        var m = list.splice(ev.oldDraggableIndex, 1)[0]; list.splice(ev.newDraggableIndex, 0, m);
+        changed('projects'); toast('顺序已更新'); setTimeout(route, 50);
+      } });
   }
 
   function projectPage(main, slug, sub) {

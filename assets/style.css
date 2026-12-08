@@ -592,8 +592,6 @@ button.oh-emblem { padding: 0; border: 0; background: none; cursor: pointer; per
 @media (prefers-reduced-motion: reduce) { .oh-flip { transition: none; } .oh-emblem.pop { animation: none; } }
 /* the front half of every ring is drawn over the picture */
 .oh-ring-front { z-index: 3; pointer-events: none; }
-/* a name passing in front of the picture gets a soft halo so it stays readable */
-.oh-body.over .oh-title, .oh-body.over .oh-note { text-shadow: 0 0 5px #fff, 0 0 2px #fff, 0 0 10px rgba(255,255,255,.8); }
 
 /* ================= BOOK · a sheet of vellum over the cover ================= */
 .bk-cover::after { background: linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.12) 4%, rgba(0,0,0,0) 8%); }
@@ -654,16 +652,16 @@ button.oh-emblem { padding: 0; border: 0; background: none; cursor: pointer; per
 /* ================= NIGHT · black, with stars; the same colours, a little brighter ================= */
 #night-sky { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: none; }
 html.night #night-sky { display: block; }
-html.night { --ink: #DC6075; --bg: #050608; background: #050608; color-scheme: dark; }
+html.night { --ink: #FF375F; --bg: #050608; background: #050608; color-scheme: dark; }
 html.night body, html.night .oh, html.night .wk, html.night .bk { background: transparent !important; }
 html { transition: background-color .9s ease; }
-html.night .oh { --oh-ink: #DC6075; }
-html.night .wk, html.night .bk { color: var(--p-ink, #DC6075); }
-html.night .wk a.wk-name { color: #DC6075; }
-html.night .oh-ring-path { stroke: rgba(236, 130, 150, .34); }
-html.night .oh-sat-ring { border-color: rgba(236, 130, 150, .2); }
+html.night .oh { --oh-ink: #FF375F; }
+html.night .wk, html.night .bk { color: var(--p-ink, #FF375F); }
+html.night .wk a.wk-name { color: #FF375F; }
+html.night .oh-ring-path { stroke: rgba(255, 55, 95, .42); }
+html.night .oh-sat-ring { border-color: rgba(255, 55, 95, .26); }
 html.night .oh-body.over .oh-title, html.night .oh-body.over .oh-note { text-shadow: 0 0 5px #000, 0 0 2px #000, 0 0 10px rgba(0,0,0,.8); }
-html.night .pc-light { background: rgba(5, 6, 8, .88); color: #DC6075; }
+html.night .pc-light { background: rgba(5, 6, 8, .88); color: #FF375F; }
 html.night .wk-view, html.night .bk-bar, html.night .v-bar, html.night .viewer { background: #050608; }
 html.night .bk-page { background: #07080B; }
 html.night .textcard { background: #16171B; }
@@ -671,4 +669,4 @@ html.night .home .name-cosmo { -webkit-text-stroke-color: #050608; }
 html.night .ct-qr img { background: #fff; }
 html.night .pc-fig img, html.night .pr-main { box-shadow: 0 18px 60px -30px rgba(255, 255, 255, .12); }
 html.night .bk-leaf-under { background: #E9E6DF; color: #9A2236; }
-html.night .bk-hint, html.night .bk-leave { color: #DC6075; }
+html.night .bk-hint, html.night .bk-leave { color: #FF375F; }
