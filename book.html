@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
-<script>try{if(localStorage.getItem('cosmo-night')==='1')document.documentElement.classList.add('night')}catch(e){}</script>
+<script>try{var d=document.documentElement;if(localStorage.getItem('cosmo-night')==='1')d.classList.add('night');var k=JSON.parse(localStorage.getItem('cosmo-ink')||'{}');if(k.d)d.style.setProperty('--day-ink',k.d);if(k.n)d.style.setProperty('--night-ink',k.n)}catch(e){}</script>
 
 </head>
 <body data-page="book" class="bk">

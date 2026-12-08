@@ -598,6 +598,22 @@
     var a = h('<div></div>'); a.appendChild(onePicture(function () { return s.emblems[0].image; }, function (u) { s.emblems[0].image = u; }, 'site', '白天（正面）', { note: '方形最好，也用在 About 和阐述页。' }));
     var n = h('<div></div>'); n.appendChild(onePicture(function () { return s.night_emblem || ''; }, function (u) { s.night_emblem = u; }, 'site', '夜间（背面）', { note: '不传就用一颗小行星占位。', empty: '用小行星占位' }));
     f1.appendChild(a); f1.appendChild(n); main.appendChild(b1);
+    // the two site colours: one for day, one for night
+    var bc = h('<div class="box"><h3>网站颜色</h3><p class="hint">所有页面的文字、名字和轨道线都用这个颜色（各项目自己设的颜色除外）。改完几秒后刷新网站就能看到。</p><div class="form"></div></div>');
+    function colour(key, label, def, dark) {
+      var el = h('<label class="f"><span>' + label + '</span><span class="row"><input type="color"><code class="muted"></code>' +
+        '<button type="button" class="link">恢复默认</button></span>' +
+        '<span class="swatch" style="margin-top:8px;padding:14px 16px;border-radius:8px;font-family:var(--serif);font-size:20px;background:' + (dark ? '#050608' : '#fff') + ';border:1px solid var(--line)">So Long and Thanks for All the Fish</span></label>');
+      var inp = el.querySelector('input'), code = el.querySelector('code'), sw = el.querySelector('.swatch');
+      function show() { var v = s[key] || def; inp.value = v.toLowerCase(); code.textContent = v.toUpperCase(); sw.style.color = v; }
+      inp.addEventListener('input', function () { s[key] = inp.value; show(); changed('site'); });
+      el.querySelector('button').addEventListener('click', function () { s[key] = ''; show(); changed('site'); });
+      show();
+      return el;
+    }
+    bc.querySelector('.form').appendChild(colour('ink_day', '白天（白底）', '#9A2236', false));
+    bc.querySelector('.form').appendChild(colour('ink_night', '夜间（黑底）', '#FF375F', true));
+    main.appendChild(bc);
     var b2 = h('<div class="box"><h3>首页左下角的一句话</h3></div>'); b2.appendChild(threeLangs(s, 'tagline', '一句话', 'site', 2)); main.appendChild(b2);
     var b3 = h('<div class="box"><h3>致谢（可空）</h3><div class="form"></div></div>'), f3 = b3.querySelector('.form');
     f3.appendChild(field(s, 'thanks_name', '名字', 'site', { help: '空着就不显示' }));

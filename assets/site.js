@@ -237,6 +237,14 @@
     if (window.__projInk) window.__projInk();
   }
   if (night) stars();
+  // the two site colours chosen in /admin (remembered, so the next page opens in them straight away)
+  function siteColours(site) {
+    var ok = /^#[0-9a-fA-F]{6}$/, d = ok.test(site.ink_day || '') ? site.ink_day : '', n = ok.test(site.ink_night || '') ? site.ink_night : '';
+    var r = document.documentElement.style;
+    if (d) r.setProperty('--day-ink', d); else r.removeProperty('--day-ink');
+    if (n) r.setProperty('--night-ink', n); else r.removeProperty('--night-ink');
+    try { localStorage.setItem('cosmo-ink', JSON.stringify({ d: d, n: n })); } catch (e) {}
+  }
   // the same colour, only lighter, so it reads on black (used for each project's own colour)
   function lighter(hex) {
     var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || ''); if (!m) return hex;
@@ -1059,6 +1067,7 @@
 
   Promise.all([getJSON('/content/site.json'), getJSON('/content/projects.json')]).then(function (r) {
     var site = r[0], data = r[1];
+    siteColours(site || {});
     if (page === 'home') renderHome(site, data);
     if (page === 'project') renderProject(site, data);
     if (page === 'book') renderBook(site, data);
