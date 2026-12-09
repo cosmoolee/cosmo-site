@@ -2,6 +2,8 @@
 :root {
   --day-ink: #9A2236;      /* the site's colour by day — changed in /admin → 首页 · 夜间 */
   --night-ink: #FF375F;    /* …and by night */
+  --day-ring: var(--day-ink);    /* orbit lines; their own colour if one is chosen in /admin */
+  --night-ring: var(--night-ink);
   --ink: var(--day-ink);
   --bg: #FFFFFF;
   --hand: 'La Belle Aurore', cursive;
@@ -197,9 +199,9 @@ img { display: block; }
 .oh-stage { flex: 1 1 auto; position: relative; min-height: 460px; }
 .oh-space { position: absolute; inset: 0; }
 .oh-rings { position: absolute; inset: 0; pointer-events: none; }
-.oh-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); border: 1px dotted color-mix(in srgb, var(--day-ink) 20%, transparent); }
+.oh-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); border: 1px dotted color-mix(in srgb, var(--day-ring) 20%, transparent); }
 .oh-ring-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.oh-ring-path { fill: none; stroke: color-mix(in srgb, var(--day-ink) 24%, transparent); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
+.oh-ring-path { fill: none; stroke: color-mix(in srgb, var(--day-ring) 24%, transparent); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
 .oh-bodies { list-style: none; margin: 0; padding: 0; }
 .oh-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .oh-body { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -374,7 +376,7 @@ img { display: block; }
 
 /* ================= POSTCARDS ================= */
 /* the satellite on the home page */
-.oh-sat-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--day-ink) 13%, transparent);
+.oh-sat-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--day-ring) 13%, transparent);
   transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; }
 .oh-sat-ring[hidden], .oh-sat[hidden] { display: none; }
 .oh-sat { position: absolute; left: 50%; top: 50%; z-index: 4; display: flex; align-items: center; gap: 8px; padding: 8px;
@@ -660,8 +662,8 @@ html { transition: background-color .9s ease; }
 html.night .oh { --oh-ink: var(--night-ink); }
 html.night .wk, html.night .bk { color: var(--p-ink, var(--night-ink)); }
 html.night .wk a.wk-name { color: var(--night-ink); }
-html.night .oh-ring-path { stroke: color-mix(in srgb, var(--night-ink) 42%, transparent); }
-html.night .oh-sat-ring { border-color: color-mix(in srgb, var(--night-ink) 26%, transparent); }
+html.night .oh-ring-path { stroke: color-mix(in srgb, var(--night-ring) 42%, transparent); }
+html.night .oh-sat-ring { border-color: color-mix(in srgb, var(--night-ring) 26%, transparent); }
 html.night .oh-body.over .oh-title, html.night .oh-body.over .oh-note { text-shadow: 0 0 5px #000, 0 0 2px #000, 0 0 10px rgba(0,0,0,.8); }
 html.night .pc-light { background: rgba(5, 6, 8, .88); color: var(--night-ink); }
 html.night .wk-view, html.night .bk-bar, html.night .v-bar, html.night .viewer { background: #050608; }

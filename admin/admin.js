@@ -598,21 +598,65 @@
     var a = h('<div></div>'); a.appendChild(onePicture(function () { return s.emblems[0].image; }, function (u) { s.emblems[0].image = u; }, 'site', '白天（正面）', { note: '方形最好，也用在 About 和阐述页。' }));
     var n = h('<div></div>'); n.appendChild(onePicture(function () { return s.night_emblem || ''; }, function (u) { s.night_emblem = u; }, 'site', '夜间（背面）', { note: '不传就用一颗小行星占位。', empty: '用小行星占位' }));
     f1.appendChild(a); f1.appendChild(n); main.appendChild(b1);
-    // the two site colours: one for day, one for night
-    var bc = h('<div class="box"><h3>网站颜色</h3><p class="hint">所有页面的文字、名字和轨道线都用这个颜色（各项目自己设的颜色除外）。改完几秒后刷新网站就能看到。</p><div class="form"></div></div>');
-    function colour(key, label, def, dark) {
-      var el = h('<label class="f"><span>' + label + '</span><span class="row"><input type="color"><code class="muted"></code>' +
-        '<button type="button" class="link">恢复默认</button></span>' +
-        '<span class="swatch" style="margin-top:8px;padding:14px 16px;border-radius:8px;font-family:var(--serif);font-size:20px;background:' + (dark ? '#050608' : '#fff') + ';border:1px solid var(--line)">So Long and Thanks for All the Fish</span></label>');
-      var inp = el.querySelector('input'), code = el.querySelector('code'), sw = el.querySelector('.swatch');
-      function show() { var v = s[key] || def; inp.value = v.toLowerCase(); code.textContent = v.toUpperCase(); sw.style.color = v; }
-      inp.addEventListener('input', function () { s[key] = inp.value; show(); changed('site'); });
-      el.querySelector('button').addEventListener('click', function () { s[key] = ''; show(); changed('site'); });
-      show();
+    // site colours: words and orbit lines, by day and by night, with a few ready-made pairings
+    var DEF = { ink_day: '#9A2236', ring_day: '', ink_night: '#FF375F', ring_night: '' };
+    var PRESETS = {
+      day: [
+        ['酒红（默认）', '#9A2236', ''],
+        ['酒红字 · 石墨线', '#9A2236', '#6B6B6B'],
+        ['酒红字 · 钴蓝线', '#9A2236', '#2D5BD2'],
+        ['钴蓝', '#1E4FA8', '#5B82D9'],
+        ['墨黑字 · 酒红线', '#1C1C1E', '#9A2236']
+      ],
+      night: [
+        ['钴蓝夜（配蓝色花）', '#8FB4FF', '#3D6FE0'],
+        ['蓝晒纸', '#DCE6FF', '#4E6FAE'],
+        ['月光', '#E8E4DA', '#8192B8'],
+        ['冷暖对比', '#FFB36B', '#3D6FE0'],
+        ['电光蓝', '#7FA6FF', '#00C2FF'],
+        ['玫红（原来的）', '#FF375F', '']
+      ]
+    };
+    var bc = h('<div class="box"><h3>网站颜色</h3><p class="hint">文字和轨道线分开设置。轨道线留空就跟文字同色。点下面的“配色方案”一键套用，再按喜好微调。改完几秒后刷新网站就能看到。</p></div>');
+    function part(mode, title, dark) {
+      var ik = 'ink_' + mode, rk = 'ring_' + mode;
+      var el = h('<div style="margin-top:14px"><h4 style="margin:0 0 10px;font-weight:500">' + title + '</h4>' +
+        '<div class="presets" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>' +
+        '<div class="form" style="align-items:start"><div class="fields" style="display:flex;flex-direction:column;gap:14px"></div>' +
+        '<svg class="pv" viewBox="0 0 420 220" style="width:100%;border-radius:10px;border:1px solid var(--line);background:' + (dark ? '#050608' : '#fff') + '">' +
+          (dark ? [[40,30],[380,60],[90,190],[330,200],[220,20],[150,110],[300,140]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="1" fill="#fff" opacity=".7"/>'; }).join('') : '') +
+          '<g class="rings" fill="none" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round">' +
+            '<ellipse cx="210" cy="112" rx="70" ry="30" transform="rotate(-8 210 112)"/><ellipse cx="210" cy="112" rx="125" ry="52" transform="rotate(5 210 112)"/><ellipse cx="210" cy="112" rx="185" ry="80" transform="rotate(-3 210 112)"/></g>' +
+          '<rect x="186" y="88" width="48" height="48" fill="' + (dark ? '#1E4FA8' : '#C9A88F') + '"/>' +
+          '<g class="words" font-family="EB Garamond, serif" text-anchor="middle"><text x="96" y="70" font-size="17">So Long and Thanks</text><text x="96" y="86" font-size="11" font-style="italic" opacity=".75">Beijing, China, 2025</text>' +
+          '<text x="330" y="172" font-size="17">Babel</text><text x="330" y="188" font-size="11" font-style="italic" opacity=".75">China, 2024</text></g></svg></div></div>');
+      var fields = el.querySelector('.fields'), pv = el.querySelector('.pv'), inputs = {};
+      function val(k) { return s[k] || (k === rk ? (s[ik] || DEF[ik]) : DEF[k]); }
+      function paint() {
+        pv.querySelector('.words').setAttribute('fill', val(ik));
+        pv.querySelector('.rings').setAttribute('stroke', val(rk));
+        pv.querySelector('.rings').setAttribute('stroke-opacity', dark ? '.42' : '.24');
+        [ik, rk].forEach(function (k) { inputs[k].inp.value = val(k).toLowerCase(); inputs[k].code.textContent = val(k).toUpperCase() + (k === rk && !s[rk] ? '（跟文字）' : ''); });
+      }
+      [[ik, '文字颜色'], [rk, '轨道线颜色']].forEach(function (x) {
+        var f = h('<label class="f"><span>' + x[1] + '</span><span class="row"><input type="color"><code class="muted"></code><button type="button" class="link">' + (x[0] === rk ? '跟文字同色' : '恢复默认') + '</button></span></label>');
+        inputs[x[0]] = { inp: f.querySelector('input'), code: f.querySelector('code') };
+        inputs[x[0]].inp.addEventListener('input', function (e) { s[x[0]] = e.target.value; paint(); changed('site'); });
+        f.querySelector('button').addEventListener('click', function () { s[x[0]] = ''; paint(); changed('site'); });
+        fields.appendChild(f);
+      });
+      PRESETS[mode].forEach(function (pr) {
+        var b = h('<button type="button" class="btn ghost small" style="gap:8px"><span style="display:inline-flex;gap:3px">' +
+          '<i style="width:12px;height:12px;border-radius:50%;background:' + pr[1] + ';box-shadow:0 0 0 1px rgba(0,0,0,.15)"></i>' +
+          '<i style="width:12px;height:12px;border-radius:50%;background:' + (pr[2] || pr[1]) + ';box-shadow:0 0 0 1px rgba(0,0,0,.15)"></i></span>' + pr[0] + '</button>');
+        b.addEventListener('click', function () { s[ik] = pr[1] === DEF[ik] ? '' : pr[1]; s[rk] = pr[2]; paint(); changed('site'); toast('已套用「' + pr[0] + '」'); });
+        el.querySelector('.presets').appendChild(b);
+      });
+      paint();
       return el;
     }
-    bc.querySelector('.form').appendChild(colour('ink_day', '白天（白底）', '#9A2236', false));
-    bc.querySelector('.form').appendChild(colour('ink_night', '夜间（黑底）', '#FF375F', true));
+    bc.appendChild(part('day', '白天（白底）', false));
+    bc.appendChild(part('night', '夜间（黑底）', true));
     main.appendChild(bc);
     var b2 = h('<div class="box"><h3>首页左下角的一句话</h3></div>'); b2.appendChild(threeLangs(s, 'tagline', '一句话', 'site', 2)); main.appendChild(b2);
     var b3 = h('<div class="box"><h3>致谢（可空）</h3><div class="form"></div></div>'), f3 = b3.querySelector('.form');

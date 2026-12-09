@@ -229,21 +229,31 @@
     c._go = function () { if (still) draw(0); else if (!starsRun) starsRun = requestAnimationFrame(loop); };
     c._go();
   }
+  // the picture at the top of the statement and About pages follows day and night, like the one on the home page
+  var dayNight = [];
+  function dayNightPicture(img, daySrc, site) {
+    var nightSrc = site.night_emblem || '/assets/night-planet.svg';
+    dayNight.push(function () { img.src = night ? nightSrc : daySrc; });
+    dayNight[dayNight.length - 1]();
+  }
   function setNight(on) {
     night = !!on;
     document.documentElement.classList.toggle('night', night);
     try { localStorage.setItem('cosmo-night', night ? '1' : '0'); } catch (e) {}
     if (night) { stars(); var c = document.getElementById('night-sky'); if (c) c._go(); }
     if (window.__projInk) window.__projInk();
+    dayNight.forEach(function (f) { f(); });
   }
   if (night) stars();
   // the two site colours chosen in /admin (remembered, so the next page opens in them straight away)
   function siteColours(site) {
-    var ok = /^#[0-9a-fA-F]{6}$/, d = ok.test(site.ink_day || '') ? site.ink_day : '', n = ok.test(site.ink_night || '') ? site.ink_night : '';
-    var r = document.documentElement.style;
-    if (d) r.setProperty('--day-ink', d); else r.removeProperty('--day-ink');
-    if (n) r.setProperty('--night-ink', n); else r.removeProperty('--night-ink');
-    try { localStorage.setItem('cosmo-ink', JSON.stringify({ d: d, n: n })); } catch (e) {}
+    var ok = /^#[0-9a-fA-F]{6}$/, r = document.documentElement.style, keep = {};
+    [['ink_day', '--day-ink', 'd'], ['ink_night', '--night-ink', 'n'], ['ring_day', '--day-ring', 'rd'], ['ring_night', '--night-ring', 'rn']].forEach(function (x) {
+      var v = ok.test(site[x[0]] || '') ? site[x[0]] : '';
+      if (v) r.setProperty(x[1], v); else r.removeProperty(x[1]);
+      keep[x[2]] = v;
+    });
+    try { localStorage.setItem('cosmo-ink', JSON.stringify(keep)); } catch (e) {}
   }
   // the same colour, only lighter, so it reads on black (used for each project's own colour)
   function lighter(hex) {
@@ -825,7 +835,7 @@
     document.title = 'Statement — ' + p.title + ' — ' + (site.name || 'Cosmo');
     $('#name').innerHTML = nameBlock(site);
     $('#emblem').href = '/project.html?p=' + encodeURIComponent(p.slug) + '#images';
-    $('#emblem img').src = projectEmblem(site, p);
+    dayNightPicture($('#emblem img'), projectEmblem(site, p), site);
     $('#h-title').textContent = p.title;
     $('#h-year').textContent = p.year || '';
     var st = p.statement || {};
@@ -840,7 +850,7 @@
 
   function renderAbout(site) {
     $('#name').innerHTML = nameBlock(site);
-    $('#emblem img').src = (site.emblems && site.emblems[0] && site.emblems[0].image) || '';
+    dayNightPicture($('#emblem img'), (site.emblems && site.emblems[0] && site.emblems[0].image) || '', site);
     $('#about').innerHTML = paras(tr(site, 'about'));
     $('#about-email').href = 'mailto:' + (site.email || '');
     $('#about-email').textContent = site.email || '';
