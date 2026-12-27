@@ -441,7 +441,10 @@
     var body = h('<div></div>'); main.appendChild(body);
 
     if (sub === 'images') {
-      body.appendChild(h('<p class="hint">选了图片就直接上传（浏览器先自动压缩到长边 2400px）。拖动调整顺序；点图片写地点、时间和文字；★ 设为封面（项目页和首页卡片用这张）。</p>'));
+      body.appendChild(onePicture(function () { return p.homepage_preview || ''; },
+        function (url) { p.homepage_preview = url; }, 'projects', 'Homepage Preview · 首页预览图',
+        { empty: '自动选图', shrink: { max: 1280 }, note: '用于 Orbit 与 List。移除后依次使用项目封面、第一张照片。不会改变正文或书籍封面。' }));
+      body.appendChild(h('<p class="hint">选了图片就直接上传（浏览器先自动压缩到长边 2400px）。拖动调整顺序；点图片写地点、时间和文字；★ 设为封面（首页未指定预览图时优先使用这张）。</p>'));
       body.appendChild(pictureGrid(p.images, 'projects', { text: true, cover: function () { return p.cover; }, setCover: function (u) { p.cover = u; } }));
     }
     if (sub === 'book') {

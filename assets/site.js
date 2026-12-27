@@ -176,7 +176,7 @@
         (x[0] === LANG ? ' aria-current="true"' : '') + '>' + x[1] + '</button>';
     }).join('<span aria-hidden="true">·</span>');
     var spot = document.querySelector('.oh-nav');
-    if (spot) spot.appendChild(sw); else document.body.appendChild(sw);
+    if (spot) spot.prepend(sw); else document.body.appendChild(sw);
     sw.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-lang]'); if (!b) return;
       try { localStorage.setItem('lang', b.getAttribute('data-lang')); } catch (err) {}
@@ -547,6 +547,7 @@
 
     var last = 0;
     function tick(now) {
+      if (list && !list.hidden) { last=0; if (!still.matches) requestAnimationFrame(tick); return; }
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       // only the name under the pointer (or finger, or keyboard focus) stops; the rest keep moving.
@@ -565,6 +566,7 @@
       view.tilt += (view.goal - view.tilt) * 0.04;
       view.yaw += (view.yawGoal - view.yaw) * 0.04;
       place();
+      if (floating && current && !position(floating,current.el)) dismiss();
       if (!still.matches) requestAnimationFrame(tick); else last = 0;
     }
     function start() {
@@ -586,6 +588,112 @@
     (still.addEventListener ? still.addEventListener('change', start) : still.addListener(start));
     start();
 
+    // Both home views share one optional preview, independent of the book cover.
+    function sources(p) {
+      var first = projectImages(p).find(function (item) { return item.image; });
+      return [p.homepage_preview, p.cover, first && first.image].filter(function (s,i,a) {
+        return s && a.indexOf(s) === i;
+      });
+    }
+    function preview(p, loaded) {
+      var img = new Image(), queue = sources(p);
+      img.alt = ''; img.decoding = 'async';
+      img.onload = function () { loaded(img); };
+      img.onerror = function () { if (queue.length) img.src = queue.shift(); };
+      if (queue.length) img.src = queue.shift();
+    }
+    var modeBar = document.createElement('nav'), list = document.createElement('section');
+    modeBar.className = 'cosmo-switch';
+    modeBar.setAttribute('aria-label', {en:'View',zh:'浏览方式',ru:'Вид'}[LANG]);
+    modeBar.innerHTML = '<button type="button" aria-controls="space">Orbit</button><span aria-hidden="true">/</span><button type="button" aria-controls="cosmo-list">List</button>';
+    $('.oh-top').insertBefore(modeBar, $('.oh-nav'));
+    list.id = 'cosmo-list'; list.className = 'cosmo-index';
+    stage.appendChild(list);
+    var current = null, floating = null, rows = [];
+    function dismiss() {
+      current = null;
+      if (!floating) return;
+      var old = floating; floating = null;
+      old.style.opacity = '0';
+      setTimeout(function () { old.remove(); }, 230);
+    }
+    function overlaps(x,y,w,h,r) {
+      return x < r.right+8 && x+w > r.left-8 && y < r.bottom+8 && y+h > r.top-8;
+    }
+    function position(img,el) {
+      var a = el.getBoundingClientRect(), center = emblem.getBoundingClientRect();
+      var ratio = img.naturalWidth / img.naturalHeight;
+      var width = Math.min(220, innerWidth*.32, 190*ratio);
+      for (var w=width; w>width*.48; w*=.8) {
+        var h=w/ratio, x=(a.left+a.right-w)/2, y=(a.top+a.bottom-h)/2;
+        var spots=[[x,a.bottom+12],[x,a.top-h-12],[a.right+12,y],[a.left-w-12,y]];
+        for (var s of spots) {
+          var left=Math.max(10,Math.min(s[0],innerWidth-w-10));
+          var top=Math.max(10,Math.min(s[1],innerHeight-h-10));
+          if (overlaps(left,top,w,h,center) || overlaps(left,top,w,h,a)) continue;
+          Object.assign(img.style,{left:left+'px',top:top+'px',width:w+'px',height:h+'px'});
+          return true;
+        }
+      }
+      return false;
+    }
+    function reveal(b,p) {
+      if (current === b || !list.hidden) return;
+      dismiss(); current=b;
+      preview(p,function (img) {
+        if (current !== b || floating || !position(img,b.el)) return;
+        floating=img; img.className='cosmo-float'; document.body.appendChild(img);
+        requestAnimationFrame(function () { if (floating===img) img.style.opacity='1'; });
+      });
+    }
+    function expand(selected) {
+      var before=selected.button.getBoundingClientRect().top;
+      rows.forEach(function (row) {
+        row.link.hidden = row!==selected;
+        row.button.setAttribute('aria-expanded',String(row===selected));
+      });
+      if (!selected.started) {
+        selected.started=true;
+        preview(selected.project,function(img) { selected.link.prepend(img); });
+      }
+      list.scrollTop+=selected.button.getBoundingClientRect().top-before;
+      if (selected.button.offsetTop-list.scrollTop > list.clientHeight*.32) list.scrollTop=Math.max(0,selected.button.offsetTop-18);
+    }
+    bodies.forEach(function (b,i) {
+      var p=projects[i], btn=document.createElement('button'), link=document.createElement('a');
+      btn.type='button'; btn.textContent=b.title;
+      link.href=b.href; link.id='entry-'+i; link.hidden=true;
+      link.textContent=(b.note || p.year || b.title)+'  ↗';
+      link.setAttribute('aria-label',b.title+' — '+link.textContent);
+      btn.setAttribute('aria-controls',link.id); btn.setAttribute('aria-expanded','false');
+      list.append(btn,link);
+      var row={button:btn,link:link,project:p}; rows.push(row);
+      btn.onclick=function () { if (link.hidden) expand(row); else link.click(); };
+      b.el.addEventListener('mouseenter',function () {
+        if (matchMedia('(any-hover:hover)').matches) reveal(b,p);
+      });
+      b.el.addEventListener('focus',function () { if (b.el.matches(':focus-visible')) reveal(b,p); });
+      ['mouseleave','blur'].forEach(function (event) {
+        b.el.addEventListener(event,function () { if (current===b) dismiss(); });
+      });
+    });
+    function switchView(showList) {
+      dismiss();
+      list.hidden=!showList;
+      space.style.visibility=showList?'hidden':'';
+      space.inert=showList;
+      modeBar.children[0].setAttribute('aria-pressed',String(!showList));
+      modeBar.children[2].setAttribute('aria-pressed',String(showList));
+      if (showList && rows.length && !rows.some(function (r) {return !r.link.hidden;})) expand(rows[0]);
+      try { sessionStorage.setItem('cosmo.view',showList?'list':'orbit'); } catch(e) {}
+    }
+    modeBar.children[0].onclick=function () {switchView(false);};
+    modeBar.children[2].onclick=function () {switchView(true);};
+    var showList=false;
+    try {showList=sessionStorage.getItem('cosmo.view')==='list';} catch(e) {}
+    switchView(showList);
+    window.addEventListener('scroll',dismiss,{passive:true});
+    window.addEventListener('resize',dismiss);
     // the satellite only appears once there is at least one postcard
     getJSON('/content/postcards.json').then(function (pc) {
       var cards = ((pc && pc.postcards) || []).filter(function (c) { return c && c.image; });

@@ -674,3 +674,25 @@ html.night .ct-qr img { background: #fff; }
 html.night .pc-fig img, html.night .pr-main { box-shadow: 0 18px 60px -30px rgba(255, 255, 255, .12); }
 html.night .bk-leaf-under { background: #E9E6DF; color: #9A2236; }
 html.night .bk-hint, html.night .bk-leave { color: var(--night-ink); }
+
+/* Cosmo C: preserve the original crop, including portrait and square photographs. */
+.oh-nav .lang-sw { margin:0 0 10px; }
+.wk-grid .wk-cell button:has(img) { aspect-ratio:4/3; display:grid; place-items:center; }
+.wk-grid .wk-cell button img { width:100%; height:100%; min-width:0; min-height:0; max-height:none; object-fit:contain; aspect-ratio:4/3; }
+.cosmo-switch {position:absolute;top:32px;left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:.65em;white-space:nowrap;font-size:16px}
+.cosmo-switch button {padding:4px}
+.cosmo-switch [aria-pressed=true] {text-decoration:underline;text-underline-offset:5px}
+.cosmo-index {position:absolute;inset:66px 0 0;overflow:auto;text-align:center;overflow-anchor:none;padding:1rem 6vw 3rem}
+.cosmo-index button {display:block;margin:auto;line-height:1.25;font-size:clamp(18px,1.85vw,28px);padding:.26em;overflow-wrap:anywhere}
+.cosmo-index button[aria-expanded=true] {font-style:italic}
+.cosmo-index img {display:block;max-width:min(86vw,520px);max-height:38svh;width:auto;height:auto;margin:14px auto;object-fit:contain}
+.cosmo-index a:not([hidden]) {display:block;width:fit-content;margin:0 auto 1em;font-size:14px}
+.cosmo-index [hidden],.cosmo-index[hidden] {display:none}
+.cosmo-float {position:fixed;pointer-events:none;z-index:2;opacity:0;transition:opacity .22s;object-fit:contain}
+@media(max-width:700px){.cosmo-switch{top:22px;font-size:14px;gap:.2em}.cosmo-index{inset:0}}
+@media(max-width:370px){.cosmo-switch{top:75px}}
+@media(prefers-reduced-motion:no-preference){
+  .cosmo-index a:not([hidden]),.cosmo-index img { animation:cosmo-open .32s ease-out }
+  @keyframes cosmo-open {from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.cosmo-float{transition:none}}
