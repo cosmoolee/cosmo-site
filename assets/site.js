@@ -614,8 +614,8 @@
       current = null;
       if (!floating) return;
       var old = floating; floating = null;
-      old.style.opacity = '0';
-      setTimeout(function () { old.remove(); }, 230);
+      old.classList.remove('visible');
+      setTimeout(function () { old.remove(); }, 330);
     }
     function overlaps(x,y,w,h,r) {
       return x < r.right+8 && x+w > r.left-8 && y < r.bottom+8 && y+h > r.top-8;
@@ -623,7 +623,7 @@
     function position(img,el) {
       var a = el.getBoundingClientRect(), center = emblem.getBoundingClientRect();
       var ratio = img.naturalWidth / img.naturalHeight;
-      var width = Math.min(220, innerWidth*.32, 190*ratio);
+      var width = Math.min(150, innerWidth*.28, 135*ratio);
       for (var w=width; w>width*.48; w*=.8) {
         var h=w/ratio, x=(a.left+a.right-w)/2, y=(a.top+a.bottom-h)/2;
         var spots=[[x,a.bottom+12],[x,a.top-h-12],[a.right+12,y],[a.left-w-12,y]];
@@ -643,21 +643,46 @@
       preview(p,function (img) {
         if (current !== b || floating || !position(img,b.el)) return;
         floating=img; img.className='cosmo-float'; document.body.appendChild(img);
-        requestAnimationFrame(function () { if (floating===img) img.style.opacity='1'; });
+        requestAnimationFrame(function () { if (floating===img) img.classList.add('visible'); });
       });
     }
-    function expand(selected) {
-      var before=selected.button.getBoundingClientRect().top;
-      rows.forEach(function (row) {
-        row.link.hidden = row!==selected;
-        row.button.setAttribute('aria-expanded',String(row===selected));
+    var activeRow=null, closingTimer, enteringTimer;
+    function collapse(row, instant) {
+      if (!row) return;
+      if (activeRow===row) activeRow=null;
+      row.button.setAttribute('aria-expanded','false');
+      row.link.classList.remove('visible');
+      clearTimeout(row.timer);
+      if (instant || still.matches) row.link.hidden=true;
+      else row.timer=setTimeout(function () {
+        if (activeRow!==row) row.link.hidden=true;
+      },300);
+    }
+    function expand(row, touch) {
+      clearTimeout(closingTimer);
+      clearTimeout(enteringTimer);
+      if (list.hidden || activeRow===row) return;
+      rows.forEach(function (other) {
+        if (other!==row && !other.link.hidden) collapse(other,true);
       });
-      if (!selected.started) {
-        selected.started=true;
-        preview(selected.project,function(img) { selected.link.prepend(img); });
+      activeRow=row;
+      clearTimeout(row.timer);
+      row.button.setAttribute('aria-expanded','true');
+      row.link.hidden=false;
+      if (!row.started) {
+        row.started=true;
+        preview(row.project,function(img) { row.link.prepend(img); });
       }
-      list.scrollTop+=selected.button.getBoundingClientRect().top-before;
-      if (selected.button.offsetTop-list.scrollTop > list.clientHeight*.32) list.scrollTop=Math.max(0,selected.button.offsetTop-18);
+      void row.link.offsetWidth;
+      row.link.classList.add('visible');
+      if (touch) row.button.scrollIntoView({block:'nearest'});
+    }
+    function deferClose(row) {
+      clearTimeout(enteringTimer);
+      clearTimeout(closingTimer);
+      closingTimer=setTimeout(function () {
+        if (activeRow) collapse(activeRow,false);
+      },90);
     }
     bodies.forEach(function (b,i) {
       var p=projects[i], btn=document.createElement('button'), link=document.createElement('a');
@@ -666,9 +691,31 @@
       link.textContent=(b.note || p.year || b.title)+'  ↗';
       link.setAttribute('aria-label',b.title+' — '+link.textContent);
       btn.setAttribute('aria-controls',link.id); btn.setAttribute('aria-expanded','false');
-      list.append(btn,link);
+      var group=document.createElement('div');
+      group.className='cosmo-row';
+      group.append(btn,link); list.appendChild(group);
       var row={button:btn,link:link,project:p}; rows.push(row);
-      btn.onclick=function () { if (link.hidden) expand(row); else link.click(); };
+      var touch=false;
+      btn.onpointerdown=function(e) { touch=e.pointerType==='touch'||e.pointerType==='pen'; };
+      btn.onpointerenter=function(e) {
+        if (e.pointerType!=='mouse') return;
+        clearTimeout(closingTimer); clearTimeout(enteringTimer);
+        enteringTimer=setTimeout(function(){expand(row,false);},85);
+      };
+      group.onpointerleave=function(e) {
+        if (e.pointerType==='mouse') deferClose(row);
+      };
+      link.onpointerenter=function(e) {
+        if (e.pointerType==='mouse' && !link.hidden) expand(row,false);
+      };
+      btn.onfocus=function () { if (btn.matches(':focus-visible')) expand(row,false); };
+      group.onfocusout=function(e) {
+        if (!group.contains(e.relatedTarget)) deferClose(row);
+      };
+      btn.onclick=function(e) {
+        if (e.detail && touch && activeRow!==row) expand(row,true);
+        else link.click();
+      };
       b.el.addEventListener('mouseenter',function () {
         if (matchMedia('(any-hover:hover)').matches) reveal(b,p);
       });
@@ -684,7 +731,9 @@
       space.inert=showList;
       modeBar.children[0].setAttribute('aria-pressed',String(!showList));
       modeBar.children[2].setAttribute('aria-pressed',String(showList));
-      if (showList && rows.length && !rows.some(function (r) {return !r.link.hidden;})) expand(rows[0]);
+      clearTimeout(enteringTimer); clearTimeout(closingTimer);
+      rows.forEach(function(row){collapse(row,true);});
+      list.scrollTop=0;
       try { sessionStorage.setItem('cosmo.view',showList?'list':'orbit'); } catch(e) {}
     }
     modeBar.children[0].onclick=function () {switchView(false);};
@@ -788,6 +837,15 @@
       var inner = im.image ? '<img src="' + esc(im.image) + '" alt="' + esc(p.title + ', ' + (i + 1)) + '" loading="lazy">' : textThumb(im);
       return '<figure class="wk-cell"><button type="button" data-i="' + i + '" aria-label="Open image ' + (i + 1) + '">' + inner + '</button><figcaption>' + (i + 1) + '</figcaption></figure>';
     }).join('');
+
+    // A portrait takes the short side of the landscape frame as its width.
+    $('#grid').querySelectorAll('img').forEach(function(img) {
+      function classify() {
+        img.parentElement.classList.toggle('wk-portrait',img.naturalHeight>img.naturalWidth);
+      }
+      img.addEventListener('load',classify);
+      if (img.complete) classify();
+    });
 
     // one image at a time, opened on top of the index so going back keeps your place
     var viewer = $('#viewer'), cur = -1, lastBtn = null;

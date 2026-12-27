@@ -686,13 +686,26 @@ html.night .bk-hint, html.night .bk-leave { color: var(--night-ink); }
 .cosmo-index button {display:block;margin:auto;line-height:1.25;font-size:clamp(18px,1.85vw,28px);padding:.26em;overflow-wrap:anywhere}
 .cosmo-index button[aria-expanded=true] {font-style:italic}
 .cosmo-index img {display:block;max-width:min(86vw,520px);max-height:38svh;width:auto;height:auto;margin:14px auto;object-fit:contain}
-.cosmo-index a:not([hidden]) {display:block;width:fit-content;margin:0 auto 1em;font-size:14px}
+.cosmo-index a:not([hidden]) {display:block;width:fit-content;margin:0 auto;padding:1px 0 1em;font-size:14px}
 .cosmo-index [hidden],.cosmo-index[hidden] {display:none}
-.cosmo-float {position:fixed;pointer-events:none;z-index:2;opacity:0;transition:opacity .22s;object-fit:contain}
+.cosmo-float {position:fixed;pointer-events:none;z-index:2;opacity:0;object-fit:contain}
 @media(max-width:700px){.cosmo-switch{top:22px;font-size:14px;gap:.2em}.cosmo-index{inset:0}}
 @media(max-width:370px){.cosmo-switch{top:75px}}
+
+.wk-grid .wk-cell button.wk-portrait {aspect-ratio:auto;display:block}
+.wk-grid .wk-cell button.wk-portrait img {width:75%;height:auto;aspect-ratio:auto;max-height:none;margin:auto}
+.cosmo-row {width:fit-content;max-width:100%;margin:auto}
+.cosmo-index a,.cosmo-float {opacity:0;transform:scale(.96);transition:opacity .29s ease,transform .29s ease}
+.cosmo-index a.visible,.cosmo-float.visible {opacity:1;transform:scale(1)}
+.cosmo-index button,.cosmo-index img,.cosmo-switch button {transition:transform .25s ease}
+.cosmo-index button[aria-expanded=true],.cosmo-switch button:hover,.cosmo-switch button:focus-visible {transform:scale(1.055)}
+.cosmo-index a:hover img,.cosmo-index a:focus-visible img {transform:scale(1.035)}
+.cosmo-index button:active,.cosmo-switch button:active,.oh-body:active .oh-title,.oh-body:active .oh-note {transform:scale(1.095)}
+.cosmo-index a:active img {transform:scale(1.06)}
 @media(prefers-reduced-motion:no-preference){
-  .cosmo-index a:not([hidden]),.cosmo-index img { animation:cosmo-open .32s ease-out }
-  @keyframes cosmo-open {from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .cosmo-index img {animation:cosmo-appear .3s ease-out}
+  @keyframes cosmo-appear {from{opacity:0}to{opacity:1}}
 }
-@media(prefers-reduced-motion:reduce){.cosmo-float{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  .cosmo-float,.cosmo-index a,.cosmo-index img,.cosmo-index button,.cosmo-switch button {transition:none}
+}
