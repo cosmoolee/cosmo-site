@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer"><title>Письмо</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+
+<style>
+*{box-sizing:border-box}body{margin:0;color:#9A2236;background:white;font:500 22px/1.47 'Cormorant Garamond',Georgia,'Times New Roman',serif}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px} [hidden]{display:none!important}
+form{text-align:center;width:min(100%,600px);padding-bottom:4vh;position:relative}
+label{display:block;font:italic 400 clamp(31px,5vw,42px)/1.17 'Cormorant Garamond',Georgia,serif;text-wrap:balance}
+.field{display:flex;margin:36px auto 0;width:min(245px,90%);border-bottom:1px solid #9a223680;align-items:center}
+.field:focus-within{border-color:currentColor}
+input,button{border:0;background:none;color:inherit;font:inherit;height:46px}
+input{flex:1;min-width:0;text-align:center;padding-left:44px;outline:none}button{width:44px;cursor:pointer}
+output{position:absolute;top:calc(100% - 4vh + 14px);left:0;width:100%;font:italic 18px Georgia,serif}
+
+main{grid-template-columns:minmax(0,1fr);padding:0 clamp(24px,7.3vw,74px)}
+article{width:min(100%,556px);text-align:center;font-size:clamp(21px,2vw,23px);line-height:1.53;font-weight:400;overflow-wrap:anywhere}
+section{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:clamp(50px,9vh,110px) 0 40px;outline:0}
+#two{display:none}article.next #two{display:flex}article.next #one{display:none}
+p{margin:0;text-wrap:pretty}p+p{margin-top:1.3em}
+#one p:first-child{font-size:1.44em;font-style:italic}
+#one p:last-of-type,#two p:nth-child(2){font-style:italic;margin-block:1.6em .3em}
+nav{display:flex;gap:1.5rem;align-items:center;justify-content:center;margin-top:2em}
+small{font-size:16px;letter-spacing:.09em}
+a{color:inherit;text-decoration:none;display:inline-grid;place-items:center;height:46px;min-width:70px}
+@media print{main,article{display:block;width:100%;padding:0}article{font-size:12pt;line-height:1.32}article section,article:has(#two:target) #one,#two{display:block;min-height:0;padding:0}#one{break-after:page}nav{display:none}}
+</style></head><body><main><form lang="en"><label for="word">u know perfectly well what i want)</label>
+<div class="field"><input id="word" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80"><button aria-label="Open letter">→</button></div><output aria-live="polite"></output></form><article hidden><section tabindex="-1" id="one"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><nav><small>1 / 2</small><a aria-label="Далее" href="#two">→</a></nav></section><section tabindex="-1" id="two"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><nav><a aria-label="Назад" href="#one">←</a><small>2 / 2</small></nav></section></article></main><script>
+const raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const parts=location.hash.slice(1).split('.');
+const enc=new TextEncoder();
+async function read(value){
+let w=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/^playstation/,'ps');
+const a=await crypto.subtle.importKey('raw',enc.encode(w),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:raw(parts[0]),iterations:600000,hash:'SHA-256'},a,{name:'AES-GCM',length:256},false,['decrypt']);
+const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(parts[1])},key,raw(parts[2]));
+const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+return new Response(stream).text();
+}
+
+const f=document.querySelector('form'),msg=document.querySelector('output'),page=document.querySelector('article');
+f.onsubmit=async e=>{e.preventDefault();if(!window.crypto?.subtle){msg.textContent='Please open in a browser over HTTPS.';return}
+if(parts.length!==3){msg.textContent='Please open the complete link.';return}
+try{const ps=(await read(f.elements[0].value)).trim().split(/\n\n/);
+page.querySelectorAll('p').forEach((p,i)=>p.textContent=ps[i]);
+f.reset();f.hidden=true;page.hidden=false;window.scrollTo(0,0)}
+catch{msg.textContent='Try again.';f.elements[0].select()}};
+page.querySelectorAll('a').forEach(a=>a.onclick=e=>{
+ e.preventDefault();const target=a.getAttribute('href');
+ page.classList.toggle('next',target==='#two');
+ page.querySelector(target).focus({preventScroll:true});window.scrollTo(0,0)
+});
+</script></body></html>
