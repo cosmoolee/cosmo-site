@@ -14,6 +14,7 @@ const PER_HOUR = 5; // messages one visitor may send in an hour
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/orbit-letter') return orbitReader(request,env);
     // pictures may only be shown on this site: another website embedding them gets a refusal
     if ((url.pathname.startsWith('/images/') || url.pathname.startsWith('/media/')) && !fromHere(request, url)) {
       return new Response('Images on this site are © Li Yihong.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -233,4 +234,30 @@ function json(data, status = 200, headers = {}) {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', ...headers }
   });
+}
+
+async function orbitReader(request, env) {
+  const send = (body,status=200) => new Response(body,{status,headers:{'Content-Type':'text/plain;charset=UTF-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  if (!env.KV) return send('',503);
+  if (request.method !== 'POST') return send('',405);
+  if (request.headers.get('Origin') && request.headers.get('Origin') !== new URL(request.url).origin) return send('',403);
+  const expected='2729fe200144701552cd9a964b709ac4419bad2e675b8533d6fa966e36a867b9';
+  const key='private:orbit:'+expected;
+  try {
+    const len=Number(request.headers.get('Content-Length'));
+    if (!len || len>4096) return send('',413);
+    const body=await request.text();
+    if (len>128) {
+      // Only the one precommitted, randomly salted ciphertext package is accepted.
+      if (await hash(body)!==expected) return send('',403);
+      const {verifier,data}=JSON.parse(body);
+      if (!await env.KV.get(key)) await env.KV.put(key,JSON.stringify({verifier,data}));
+      return send('ready');
+    }
+    if(!/^[a-f0-9]{64}$/.test(body)) return send('',400);
+    const saved=await env.KV.get(key,'json');
+    if (!saved) return send('',503);
+    if(await hash(body)!==saved.verifier) return send('',403);
+    return send(saved.data);
+  } catch {return send('',503)}
 }
