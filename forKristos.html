@@ -27,7 +27,7 @@ a{color:inherit;text-decoration:none;display:inline-grid;place-items:center;heig
 </style></head><body><main><form lang="en"><label for="word">u know perfectly well what i want)</label>
 <div class="field"><input id="word" required autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80"><button aria-label="Open letter">→</button></div><output aria-live="polite"></output></form><article hidden><section tabindex="-1" id="one"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><nav><small>1 / 2</small><a aria-label="Далее" href="#two">→</a></nav></section><section tabindex="-1" id="two"><p></p><p></p><p></p><p></p><p></p><p></p><p></p><p></p><nav><a aria-label="Назад" href="#one">←</a><small>2 / 2</small></nav></section></article></main><script>
 const raw=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-const parts=location.hash.slice(1).split('.');
+let parts=location.hash.slice(1).split('.');
 const enc=new TextEncoder();
 async function read(value){
 let w=value.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/^playstation/,'ps');
@@ -40,7 +40,19 @@ return new Response(stream).text();
 
 const f=document.querySelector('form'),msg=document.querySelector('output'),page=document.querySelector('article');
 f.onsubmit=async e=>{e.preventDefault();if(!window.crypto?.subtle){msg.textContent='Please open in a browser over HTTPS.';return}
-if(parts.length!==3){msg.textContent='Please open the complete link.';return}
+if(parts.length!==3){
+ try{
+ const normalized=f.elements[0].value.normalize('NFKC').toLowerCase().replace(/\s+/g,'').replace(/^playstation/,'ps');
+ const proof=await crypto.subtle.digest('SHA-256',enc.encode('orbit-v1/'+location.hash.slice(1)+'/'+normalized));
+ const body=Array.from(new Uint8Array(proof),b=>b.toString(16).padStart(2,'0')).join('');
+ const res=await fetch('/api/orbit-letter',{method:'POST',body,cache:'no-store',credentials:'omit'});
+ if(res.status===403){msg.textContent='Try again.';return}
+ if(!res.ok)throw Error();
+ parts=(await res.text()).split('.');
+ if(parts.length!==3)throw Error();
+ }catch{msg.textContent='The letter is temporarily unavailable. Please try again later.';return}
+}
+
 try{const ps=(await read(f.elements[0].value)).trim().split(/\n\n/);
 page.querySelectorAll('p').forEach((p,i)=>p.textContent=ps[i]);
 f.reset();f.hidden=true;page.hidden=false;window.scrollTo(0,0)}
